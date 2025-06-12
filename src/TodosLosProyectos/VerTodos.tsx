@@ -10,7 +10,8 @@ import {
   Button,
   Input,
   Divider,
-  type Selection
+  type Selection,
+  CardFooter
 } from "@heroui/react";
 import { Bath, Bed, MapPin, DollarSign, Search, RotateCcw } from "lucide-react";
 import CustomNavbar from '../Customnavbar';
@@ -73,12 +74,12 @@ const ProyectosConFiltros: React.FC = () => {
   const proyectosFiltrados = useMemo((): Proyecto[] => {
     return proyectosData.filter((proyecto: Proyecto) => {
       // Filtro por precio mínimo
-      if (filtros.precioMin && parseInt(filtros.precioMin) > parseInt(proyecto.precio)) {
+      if (filtros.precioMin && parseInt(filtros.precioMin) > proyecto.precio) {
         return false;
       }
       
       // Filtro por precio máximo
-      if (filtros.precioMax && parseInt(filtros.precioMax) < parseInt(proyecto.precio)) {
+      if (filtros.precioMax && parseInt(filtros.precioMax) < proyecto.precio) {
         return false;
       }
 
@@ -142,87 +143,90 @@ const ProyectosConFiltros: React.FC = () => {
 
   return (
     <CustomNavbar>
-    <div className="w-full max-w-7xl mx-auto mt-12 p-6 space-y-6">
-      {/* Sección de Filtros */}
-      <Card className="w-full">
-        <CardHeader className="pb-3">
-          <div className="flex justify-between items-center w-full">
-            <h2 className="text-xl font-semibold flex items-center gap-2">
-              <Search className="w-5 h-5" />
-              Filtros de Búsqueda
-            </h2>
-            <Button
-              variant="flat"
-              color="secondary"
-              size="sm"
-              startContent={<RotateCcw className="w-4 h-4" />}
-              onPress={limpiarFiltros}
-            >
-              Limpiar
-            </Button>
-          </div>
-        </CardHeader>
-        <CardBody className="pt-0">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-            {/* Búsqueda por texto */}
-            <Input
-              placeholder="Buscar por nombre, ubicación..."
-              startContent={<Search className="w-4 h-4 text-default-400" />}
-              value={filtros.busqueda}
-              onValueChange={(value: string) => actualizarFiltro('busqueda', value)}
-              className="lg:col-span-2"
-            />
-            
-            {/* Precio mínimo */}
-            <Input
-              type="number"
-              placeholder="Precio mínimo"
-              startContent={<DollarSign className="w-4 h-4 text-default-400" />}
-              value={filtros.precioMin}
-              onValueChange={(value: string) => actualizarFiltro('precioMin', value)}
-            />
-            
-            {/* Precio máximo */}
-            <Input
-              type="number"
-              placeholder="Precio máximo"
-              startContent={<DollarSign className="w-4 h-4 text-default-400" />}
-              value={filtros.precioMax}
-              onValueChange={(value: string) => actualizarFiltro('precioMax', value)}
-            />
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-            {/* Filtro por habitaciones */}
-            <Select
-              placeholder="Seleccionar habitaciones"
-              startContent={<Bed className="w-4 h-4 text-default-400" />}
-              selectedKeys={filtros.habitaciones ? [filtros.habitaciones] : []}
-              onSelectionChange={manejarSeleccion('habitaciones')}
-            >
-              {opcionesHabitaciones.map((opcion: OpcionSelect) => (
-                <SelectItem key={opcion.key} value={opcion.key}>
-                  {opcion.label}
-                </SelectItem>
-              ))}
-            </Select>
-            
-            {/* Filtro por baños */}
-            <Select
-              placeholder="Seleccionar baños"
-              startContent={<Bath className="w-4 h-4 text-default-400" />}
-              selectedKeys={filtros.banos ? [filtros.banos] : []}
-              onSelectionChange={manejarSeleccion('banos')}
-            >
-              {opcionesBanos.map((opcion: OpcionSelect) => (
-                <SelectItem key={opcion.key} value={opcion.key}>
-                  {opcion.label}
-                </SelectItem>
-              ))}
-            </Select>
-          </div>
-        </CardBody>
-      </Card>
+     <div className="w-full max-w-7xl mx-auto mt-12 p-6 space-y-6">
+    {/* Sección de Filtros */}
+    <Card className="w-full">
+      <CardHeader className="pb-3">
+        <div className="flex justify-between items-center w-full">
+          <h2 className="text-xl font-semibold flex items-center gap-2">
+            <Search className="w-5 h-5" />
+            Filtros de Búsqueda
+          </h2>
+          <Button
+            variant="flat"
+            color="secondary"
+            size="sm"
+            startContent={<RotateCcw className="w-4 h-4" />}
+            onPress={limpiarFiltros}
+          >
+            Limpiar
+          </Button>
+        </div>
+      </CardHeader>
+
+      <CardBody className="pt-0 space-y-6">
+        {/* 1. Búsqueda de texto (full width) */}
+        <Input
+          placeholder="Buscar por nombre, ubicación..."
+          startContent={<Search className="w-4 h-4 text-default-400" />}
+          value={filtros.busqueda}
+          onValueChange={(v) => actualizarFiltro('busqueda', v)}
+          className="w-full"
+        />
+
+        {/* 2. Habitaciones y Baños */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Select
+            placeholder="Habitaciones mínimas"
+            startContent={<Bed className="w-4 h-4 text-default-400" />}
+            selectedKeys={filtros.habitaciones ? [filtros.habitaciones] : []}
+            onSelectionChange={manejarSeleccion('habitaciones')}
+            className="w-full"
+          >
+            {opcionesHabitaciones.map((opt) => (
+              <SelectItem key={opt.key} value={opt.key}>
+                {opt.label}
+              </SelectItem>
+            ))}
+          </Select>
+
+          <Select
+            placeholder="Baños mínimos"
+            startContent={<Bath className="w-4 h-4 text-default-400" />}
+            selectedKeys={filtros.banos ? [filtros.banos] : []}
+            onSelectionChange={manejarSeleccion('banos')}
+            className="w-full"
+          >
+            {opcionesBanos.map((opt) => (
+              <SelectItem key={opt.key} value={opt.key}>
+                {opt.label}
+              </SelectItem>
+            ))}
+          </Select>
+        </div>
+
+        {/* 3. Rango de Precio */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Input
+            type="number"
+            placeholder="Precio mínimo"
+            startContent={<DollarSign className="w-4 h-4 text-default-400" />}
+            value={filtros.precioMin}
+            onValueChange={(v) => actualizarFiltro('precioMin', v)}
+            className="w-full"
+          />
+
+          <Input
+            type="number"
+            placeholder="Precio máximo"
+            startContent={<DollarSign className="w-4 h-4 text-default-400" />}
+            value={filtros.precioMax}
+            onValueChange={(v) => actualizarFiltro('precioMax', v)}
+            className="w-full"
+          />
+        </div>
+      </CardBody>
+    </Card>
 
       {/* Resultados */}
       <div className="flex justify-between items-center">
@@ -233,63 +237,77 @@ const ProyectosConFiltros: React.FC = () => {
       </div>
 
       {/* Grid de Proyectos */}
-      {proyectosFiltrados.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
-          {proyectosFiltrados.map((proyecto: Proyecto) => (
-            <Card key={proyecto.id} className="w-full hover:shadow-lg transition-shadow">
-              <CardHeader className="p-0">
-                <Image
-                  src={proyecto.imagenPrincipal}
-                  alt={proyecto.nombre}
-                  className="w-full h-48 object-cover"
-                  radius="lg"
-                />
-              </CardHeader>
-              
-              <CardBody className="p-4 space-y-3">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h3 className="text-lg font-semibold">{proyecto.nombre}</h3>
-                    <div className="flex items-center gap-1 text-sm text-default-500">
-                      <MapPin className="w-4 h-4" />
-                      {proyecto.ubicacion}
-                    </div>
-                  </div>
-                  <Chip size="sm" color="secondary" variant="flat">
-                    {proyecto.tipo}
-                  </Chip>
-                </div>
-                
-                <p className="text-sm text-default-600">{proyecto.descripcion}</p>
-                
-                <Divider />
-                
-                <div className="flex justify-between items-center">
-                  <div className="flex gap-4 text-sm">
-                    <div className="flex items-center gap-1">
-                      <Bed className="w-4 h-4 text-default-400" />
-                      <span>{proyecto.habitaciones}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Bath className="w-4 h-4 text-default-400" />
-                      <span>{proyecto.banos}</span>
-                    </div>
-                  </div>
-                  
-                  <div className="text-right">
-                    <p className="text-lg font-bold text-primary">
-                      {formatearPrecio(proyecto.precio)}
-                    </p>
-                  </div>
-                </div>
-                
-                <Button color="primary" className="w-full">
-                  Ver Detalles
-                </Button>
-              </CardBody>
-            </Card>
-          ))}
+    {proyectosFiltrados.length > 0 ? (
+  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
+    {proyectosFiltrados.map((proyecto: Proyecto) => (
+      <Card
+        key={proyecto.id}
+        className="w-full hover:shadow-lg transition-shadow overflow-hidden flex flex-col"
+      >
+        {/* Imagen a todo ancho */}
+        <div className="w-full overflow-hidden">
+          <Image
+            removeWrapper
+            src={proyecto.imagenPrincipal}
+            alt={proyecto.nombre}
+            className="w-full h-48 object-cover"
+            radius="none"
+          />
         </div>
+
+        {/* Cuerpo principal: título, ubicación, descripción e iconos */}
+        <CardBody className="flex-1 p-4 flex flex-col justify-between space-y-4">
+          <div className="space-y-2">
+            <div className="flex justify-between items-start">
+              <div>
+                <h3 className="text-lg font-semibold">{proyecto.nombre}</h3>
+                <div className="flex items-center gap-1 text-sm text-default-500">
+                  <MapPin className="w-4 h-4" />
+                  {proyecto.ubicacion}
+                </div>
+              </div>
+              <Chip size="sm" color="secondary" variant="flat">
+                {proyecto.tipo}
+              </Chip>
+            </div>
+
+            <p className="text-sm text-default-600 line-clamp-3">
+              {proyecto.descripcion}
+            </p>
+          </div>
+
+          <div className="flex justify-between items-center text-sm text-default-500">
+            <div className="flex items-center gap-2">
+              <Bed className="w-4 h-4" />
+              <span>{proyecto.habitaciones}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Bath className="w-4 h-4" />
+              <span>{proyecto.banos}</span>
+            </div>
+            <div className="text-lg font-bold text-primary">
+              {formatearPrecio(proyecto.precio)}
+            </div>
+          </div>
+        </CardBody>
+
+        {/* Pie: área, garaje y botón */}
+        <CardFooter className="p-4 bg-gray-50 flex flex-col gap-3">
+          <div className="flex justify-between text-sm text-default-500">
+            <span>{proyecto.area}</span>
+            <span>
+              {proyecto.garaje
+                ? `${proyecto.garaje} garaje${proyecto.garaje > 1 ? 's' : ''}`
+                : 'Sin garaje'}
+            </span>
+          </div>
+          <Button color="primary" className="w-full">
+            Ver Detalles
+          </Button>
+        </CardFooter>
+      </Card>
+    ))}
+  </div>
       ) : (
         <Card className="w-full">
           <CardBody className="text-center py-12">
@@ -314,5 +332,4 @@ const ProyectosConFiltros: React.FC = () => {
     </CustomNavbar>
   );
 };
-
 export default ProyectosConFiltros;
