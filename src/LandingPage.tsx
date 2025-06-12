@@ -5,7 +5,7 @@ import { ServiciosSection } from './servicios';
 import ProyectosSection from './sectionproyectos';
 
 
-function AnimatedCounter({ end, suffix = "", duration = 2000 }) {
+function AnimatedCounter({ end, suffix = "", duration = 2500 }) {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
@@ -75,7 +75,7 @@ useEffect(() => {
   <div className="absolute inset-0 z-0 pointer-events-none">
     <div className="relative w-full h-full">
       <iframe
-        className="absolute top-0 left-0 w-[300vw] h-[120vh] -ml-[100vw] -mt-[10vh] sm:w-[200vw] sm:-ml-[50vw] md:w-[160vw] md:-ml-[30vw] lg:w-full lg:-ml-0"
+        className="absolute top-0 left-0 w-[150vw] h-[110vh] -ml-[25vw] -mt-[5vh] sm:w-[130vw] sm:-ml-[15vw] md:w-[120vw] md:-ml-[10vw] lg:w-full lg:-ml-0"
         src="https://www.youtube.com/embed/cFMr1rvr4HA?autoplay=1&mute=1&controls=0&loop=1&playlist=cFMr1rvr4HA&modestbranding=1&rel=0&disablekb=1"
         title="Arquieba Video"
         frameBorder="0"

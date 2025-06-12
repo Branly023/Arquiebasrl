@@ -1,23 +1,73 @@
-import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom"; // o el sistema de navegación que uses
+import { Button, Card, CardHeader, Image } from '@heroui/react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { proyectosData } from './data/ProyectosData';
+
+// Interfaz para las características de la villa
+interface CaracteristicasVilla {
+  nombre: string;
+  ubicacion: string;
+  precio: string;
+  habitaciones: number;
+  banos: number;
+  garaje: number;
+  area: string;
+  amenidades: string[];
+  descripcion: string;
+}
+
+// Interfaz para las props del componente de carrusel
+interface ProyectoConCarruselProps {
+  imagenPrincipal?: string;
+  imagenesInteriores?: string[];
+  caracteristicas?: CaracteristicasVilla;
+}
+
+// Datos de los proyectos (puedes mover esto a un archivo separado)
+
 
 export default function ProyectosSection() {
-  const navigate = useNavigate(); // usa según tu router (ej. Next.js => useRouter)
+  const navigate = useNavigate();
+  const [visibleCards, setVisibleCards] = useState<boolean[]>([]);
 
-  const proyectos = [
-    "Residencial El Mirador",
-    "Villa Los Pinos",
-    "Torre Central",
-    "Casa del Lago",
-    "Edificio Aurora",
-    "Proyecto VistaMar",
-    "Residencias El Sol",
-    "Hogar Familiar",
-    "Terraza Norte",
-    "Condominio Oasis",
-    "Urbanización Jardines",
-    "Casa Moderna"
-  ];
+  // Efecto para manejar la animación escalonada
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      proyectosData.forEach((_, index) => {
+        setTimeout(() => {
+          setVisibleCards(prev => {
+            const newState = [...prev];
+            newState[index] = true;
+            return newState;
+          });
+        }, index * 150); // Cada card aparece con 150ms de diferencia
+      });
+    }, 200); // Delay inicial de 200ms
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Función para manejar la navegación y pasar datos
+  const handleProyectoClick = (proyecto: any, index: number) => {
+    console.log('Navegando a proyecto:', proyecto.nombre);
+    navigate(`/proyectos/${proyecto.id}`, { 
+      state: {
+        imagenPrincipal: proyecto.imagenPrincipal,
+        imagenesInteriores: proyecto.imagenesInteriores,
+        caracteristicas: {
+          nombre: proyecto.nombre,
+          ubicacion: proyecto.ubicacion,
+          precio: proyecto.precio,
+          habitaciones: proyecto.habitaciones,
+          banos: proyecto.banos,
+          garaje: proyecto.garaje,
+          area: proyecto.area,
+          amenidades: proyecto.amenidades,
+          descripcion: proyecto.descripcion
+        }
+      }
+    });
+  };
 
   return (
     <section
@@ -26,49 +76,57 @@ export default function ProyectosSection() {
     >
       {/* Encabezado */}
       <div className="text-center mb-12">
-        <motion.h2
-          className="text-3xl font-bold relative inline-block after:content-[''] after:absolute after:-bottom-2 after:left-1/2 after:-translate-x-1/2 after:w-20 after:h-1 after:bg-[#20317a] after:rounded"
-          initial={{ opacity: 0, y: -30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-          viewport={{ once: true }}
-        >
+        <h2 className="text-3xl font-bold relative inline-block after:content-[''] after:absolute after:-bottom-2 after:left-1/2 after:-translate-x-1/2 after:w-20 after:h-1 after:bg-[#20317a] after:rounded">
           Nuestros Proyectos
-        </motion.h2>
+        </h2>
       </div>
 
-      {/* Grid de tarjetas */}
+      {/* Grid de tarjetas con HeroUI y animaciones */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {proyectos.map((nombre, index) => (
+        {proyectosData.slice(0, 12).map((proyecto, index) => (
           <div
-            key={index}
-            className="relative group rounded-xl overflow-hidden shadow-md cursor-pointer"
-            onClick={() => navigate(`/proyectos/${index + 1}`)} // ajusta ruta según tu app
+            key={proyecto.id}
+            className={`transform transition-all duration-700 ease-out ${
+              visibleCards[index] 
+                ? 'translate-x-0 opacity-100' 
+                : '-translate-x-full opacity-0'
+            }`}
+            style={{
+              transitionDelay: `${index * 50}ms` // Pequeño delay adicional para suavizar
+            }}
           >
-            {/* Imagen */}
-            <img
-              src="https://tucasaen3d.es/wp-content/uploads/2018/01/Portada-1.jpg"
-              alt={`Proyecto ${index + 1}`}
-              className="w-full h-64 object-cover transition-opacity duration-300 group-hover:opacity-50"
-            />
-            {/* Overlay de texto */}
-            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-black/40">
-              <p className="text-white text-lg font-semibold text-center px-4">
-                {nombre}
-              </p>
-            </div>
+            <Card
+            isPressable
+              className="relative col-span-1 h-[300px] cursor-pointer transition-all duration-300 ease-in-out hover:opacity-80 hover:scale-[1.02] hover:shadow-xl"
+              onPress={() => handleProyectoClick(proyecto, index)}
+            >
+              <CardHeader className="absolute z-10 top-1 flex-col !items-start">
+                <p className="text-tiny text-white/60 uppercase font-bold">
+                  {proyecto.ubicacion}
+                </p>
+                <h4 className="text-white font-medium text-lg">
+                  {proyecto.nombre}
+                </h4>
+              </CardHeader>
+              <Image
+                removeWrapper
+                alt={proyecto.nombre}
+                className="z-0 w-full h-full object-cover transition-all duration-300"
+                src={proyecto.imagenPrincipal}
+              />
+            </Card>
           </div>
         ))}
       </div>
 
       {/* Botón "VER TODOS" */}
       <div className="mt-12 text-center">
-        <button
-          onClick={() => navigate("/todos-proyectos")}
-          className="sm:w-auto px-8 py-3 text-lg font-semibold bg-[#20317a] text-white hover:opacity-90 rounded-md shadow transition"
+        <Button
+          onPress={() => navigate('/proyectos/all')}
+          className="sm:w-auto px-8 py-3 text-lg font-semibold bg-[#20317a] text-white hover:opacity-90 rounded-md shadow transition-all duration-300 hover:scale-105"
         >
           VER TODOS
-        </button>
+        </Button>
       </div>
     </section>
   );

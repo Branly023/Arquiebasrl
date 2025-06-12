@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { Button } from "@heroui/react";
 import { ChevronRight } from "lucide-react";
 
-export const NosotrosSection = () => (
+export  const NosotrosSection = () => (
   <section
     id="nosotros"
     className="flex flex-col-reverse md:flex-row items-center justify-center gap-8 px-4 md:px-6 max-w-7xl mx-auto min-h-screen overflow-x-hidden"
@@ -43,6 +43,11 @@ export const NosotrosSection = () => (
     </div>
   </section>
 );
+export default function NosotrosPage() {
+  return (
+      <NosotrosSection />
+  );
+}
 
 
 
