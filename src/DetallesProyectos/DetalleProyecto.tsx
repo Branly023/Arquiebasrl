@@ -1,336 +1,686 @@
-import React, { useState, useEffect } from 'react';
-import { Card, CardBody, Button, Chip, Skeleton } from '@heroui/react';
-import { ChevronLeft, ChevronRight, MapPin, Bed, Bath, Car, Maximize, Wifi, Utensils, TreePine, MessageCircle } from 'lucide-react';
-import type { JSX } from 'react/jsx-runtime';
-import {Image} from "@heroui/react";
-import CustomNavbar from '../Customnavbar';
-import { useLocation, useParams } from 'react-router-dom';
+"use client"
+
+import type React from "react"
+import { useState, useEffect, useCallback, useMemo } from "react"
+import { Card, CardBody, Button, Chip, Skeleton, Modal, ModalContent, ModalBody } from "@heroui/react"
+import {
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+  Bed,
+  Bath,
+  Car,
+  Maximize,
+  Wifi,
+  Utensils,
+  TreePine,
+  MessageCircle,
+  X,
+  ZoomIn,
+  Share2,
+  Heart,
+  Home,
+  Check,
+} from "lucide-react"
+import type { JSX } from "react/jsx-runtime"
+import CustomNavbar from "../Customnavbar"
+import { useLocation, useParams } from "react-router-dom"
 
 interface CaracteristicasVilla {
-  nombre: string;
-  ubicacion: string;
-  precio: string;
-  habitaciones: number;
-  banos: number;
-  garaje: number;
-  area: string;
-  amenidades: string[];
-  descripcion: string;
+  nombre: string
+  ubicacion: string
+  precio: string | number
+  habitaciones: number
+  banos: number
+  garaje: number
+  area: string
+  amenidades: string[]
+  descripcion: string
 }
 
 interface ProyectoConCarruselProps {
-  imagenPrincipal?: string;
-  imagenesInteriores?: string[];
-  caracteristicas?: CaracteristicasVilla;
+  imagenPrincipal?: string
+  imagenesInteriores?: string[]
+  caracteristicas?: CaracteristicasVilla
 }
 
 const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadedImages, setLoadedImages] = useState<Set<string>>(new Set());
-  const { state } = useLocation();
-  const { id } = useParams();
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const [isLoading, setIsLoading] = useState(true)
+  const [loadedImages, setLoadedImages] = useState<Set<string>>(new Set())
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false)
+  const [lightboxIndex, setLightboxIndex] = useState(0)
+  const [isFavorite, setIsFavorite] = useState(false)
+  const [shareSuccess, setShareSuccess] = useState(false)
+  const { state } = useLocation()
+  const { id } = useParams()
 
-  const { imagenPrincipal, imagenesInteriores, caracteristicas } = state || {};
-  const handleImageLoad = (url: string) => {
-    setLoadedImages(prev => {
-      const newSet = new Set(prev);
-      newSet.add(url);
-      return newSet;
-    });
-  };
+  const { imagenPrincipal, imagenesInteriores, caracteristicas } = state || {}
 
-  const itemsPerPage = 4;
-  const totalPages = Math.ceil(imagenesInteriores.length / itemsPerPage);
+  // Memoizar las imágenes para evitar recálculos
+  const allImages = useMemo(() => [imagenPrincipal, ...imagenesInteriores], [imagenPrincipal, imagenesInteriores])
 
-  // Simular carga inicial
+  // Función optimizada para formatear precio
+  const formatearPrecio = useCallback((precio: string | number): string => {
+    if (typeof precio === "string") {
+      if (precio.includes("RD$")) return precio
+      const numericPrice = Number.parseFloat(precio.replace(/[^\d.-]/g, ""))
+      if (!isNaN(numericPrice)) {
+        return `RD$ ${numericPrice.toLocaleString("es-DO")}`
+      }
+      return precio
+    }
+    if (typeof precio === "number") {
+      return `RD$ ${precio.toLocaleString("es-DO")}`
+    }
+    return "Precio no disponible"
+  }, [])
+
+  const handleImageLoad = useCallback((url: string) => {
+    setLoadedImages((prev) => {
+      const newSet = new Set(prev)
+      newSet.add(url)
+      return newSet
+    })
+  }, [])
+
+  const itemsPerPage = 4
+  const totalPages = Math.ceil(imagenesInteriores?.length / itemsPerPage) || 0
+
+  // Reducir tiempo de carga simulada
   useEffect(() => {
     const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 1500);
-    return () => clearTimeout(timer);
-  }, []);
+      setIsLoading(false)
+    }, 800)
+    return () => clearTimeout(timer)
+  }, [])
 
-  // Precargar todas las imágenes del carrusel
+  // Precargar TODAS las imágenes, no solo las primeras 4
   useEffect(() => {
-    imagenesInteriores.forEach(url => {
-      const img = new window.Image();
-      img.onload = () => handleImageLoad(url);
-      img.onerror = () => handleImageLoad(url); // También marcamos como cargada en caso de error
-      img.src = url;
-    });
-  }, [imagenesInteriores]);
+    if (imagenesInteriores && imagenesInteriores.length > 0) {
+      // Precargar imagen principal primero
+      if (imagenPrincipal) {
+        const mainImg = new window.Image()
+        mainImg.onload = () => handleImageLoad(imagenPrincipal)
+        mainImg.onerror = () => handleImageLoad(imagenPrincipal)
+        mainImg.src = imagenPrincipal
+      }
 
-  const nextSlide = () => {
-    setCurrentIndex((prev) => (prev + 1) % totalPages);
-  };
+      // Precargar todas las imágenes interiores con un pequeño delay entre cada una
+      imagenesInteriores.forEach((url, index) => {
+        if (url) {
+          setTimeout(() => {
+            const img = new window.Image()
+            img.onload = () => handleImageLoad(url)
+            img.onerror = () => handleImageLoad(url)
+            img.src = url
+          }, index * 100) // Delay escalonado para evitar sobrecarga
+        }
+      })
+    }
+  }, [imagenPrincipal, imagenesInteriores, handleImageLoad])
 
-  const prevSlide = () => {
-    setCurrentIndex((prev) => (prev - 1 + totalPages) % totalPages);
-  };
+  // Precargar imágenes de la página siguiente cuando se cambia de página
+  useEffect(() => {
+    const start = currentIndex * itemsPerPage
+    const end = start + itemsPerPage
+    const currentPageImages = imagenesInteriores?.slice(start, end) || []
 
-  const getCurrentImages = () => {
-    const start = currentIndex * itemsPerPage;
-    return imagenesInteriores.slice(start, start + itemsPerPage);
-  };
+    currentPageImages.forEach((url) => {
+      if (url && !loadedImages.has(url)) {
+        const img = new window.Image()
+        img.onload = () => handleImageLoad(url)
+        img.onerror = () => handleImageLoad(url)
+        img.src = url
+      }
+    })
+  }, [currentIndex, imagenesInteriores, loadedImages, handleImageLoad, itemsPerPage])
 
-  const getIcon = (amenidad: string) => {
+  const nextSlide = useCallback(() => {
+    setCurrentIndex((prev) => (prev + 1) % totalPages)
+  }, [totalPages])
+
+  const prevSlide = useCallback(() => {
+    setCurrentIndex((prev) => (prev - 1 + totalPages) % totalPages)
+  }, [totalPages])
+
+  const getCurrentImages = useCallback(() => {
+    const start = currentIndex * itemsPerPage
+    return imagenesInteriores?.slice(start, start + itemsPerPage) || []
+  }, [currentIndex, itemsPerPage, imagenesInteriores])
+
+  // Función para compartir mejorada
+  const handleShare = useCallback(async () => {
+    const shareData = {
+      title: caracteristicas?.nombre || "Propiedad Exclusiva",
+      text: `Mira esta increíble propiedad: ${caracteristicas?.nombre} - ${formatearPrecio(caracteristicas?.precio)}`,
+      url: window.location.href,
+    }
+
+    try {
+      // Intentar usar la Web Share API si está disponible
+      if (navigator.share && navigator.canShare && navigator.canShare(shareData)) {
+        await navigator.share(shareData)
+        setShareSuccess(true)
+        setTimeout(() => setShareSuccess(false), 2000)
+      } else {
+        // Fallback: copiar URL al portapapeles
+        await navigator.clipboard.writeText(window.location.href)
+        setShareSuccess(true)
+        setTimeout(() => setShareSuccess(false), 2000)
+      }
+    } catch (error) {
+      // Fallback adicional si clipboard API no funciona
+      const textArea = document.createElement("textarea")
+      textArea.value = window.location.href
+      document.body.appendChild(textArea)
+      textArea.select()
+      document.execCommand("copy")
+      document.body.removeChild(textArea)
+      setShareSuccess(true)
+      setTimeout(() => setShareSuccess(false), 2000)
+    }
+  }, [caracteristicas, formatearPrecio])
+
+  // Funciones del lightbox optimizadas
+  const openLightbox = useCallback((index: number) => {
+    setLightboxIndex(index)
+    setIsLightboxOpen(true)
+    // Prevenir scroll del body
+    document.body.style.overflow = "hidden"
+  }, [])
+
+  const closeLightbox = useCallback(() => {
+    setIsLightboxOpen(false)
+    // Restaurar scroll del body
+    document.body.style.overflow = "unset"
+  }, [])
+
+  const nextLightboxImage = useCallback(() => {
+    setLightboxIndex((prev) => (prev + 1) % allImages.length)
+  }, [allImages.length])
+
+  const prevLightboxImage = useCallback(() => {
+    setLightboxIndex((prev) => (prev - 1 + allImages.length) % allImages.length)
+  }, [allImages.length])
+
+  // Manejar teclas del teclado para el lightbox
+  useEffect(() => {
+    const handleKeyPress = (e: KeyboardEvent) => {
+      if (isLightboxOpen) {
+        if (e.key === "ArrowLeft") prevLightboxImage()
+        if (e.key === "ArrowRight") nextLightboxImage()
+        if (e.key === "Escape") closeLightbox()
+      }
+    }
+
+    if (isLightboxOpen) {
+      window.addEventListener("keydown", handleKeyPress)
+    }
+
+    return () => window.removeEventListener("keydown", handleKeyPress)
+  }, [isLightboxOpen, prevLightboxImage, nextLightboxImage, closeLightbox])
+
+  const getIcon = useCallback((amenidad: string) => {
     const iconMap: Record<string, JSX.Element> = {
-      'WiFi': <Wifi className="w-4 h-4" />,
-      'Cocina gourmet': <Utensils className="w-4 h-4" />,
-      'Jardín tropical': <TreePine className="w-4 h-4" />,
-    };
-    return iconMap[amenidad] || null;
-  };
+      WiFi: <Wifi className="w-4 h-4" />,
+      "Cocina gourmet": <Utensils className="w-4 h-4" />,
+      "Jardín tropical": <TreePine className="w-4 h-4" />,
+    }
+    return iconMap[amenidad] || null
+  }, [])
+
+  // Memoizar las imágenes actuales para evitar re-renders
+  const currentImages = useMemo(() => getCurrentImages(), [getCurrentImages])
 
   return (
     <CustomNavbar>
-      <div className="max-w-7xl mx-auto p-4 sm:p-6 bg-gradient-to-br from-blue-50 to-gray-100 min-h-screen">
-        <div className="grid grid-cols-1 lg:grid-cols-2 mt-14 gap-6 lg:gap-8 items-start">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50/30 relative">
+        {/* Elementos decorativos simplificados */}
+        <div className="hidden lg:block absolute top-0 left-0 w-64 h-64 bg-[#20317a]/3 rounded-full blur-2xl -translate-x-32 -translate-y-32"></div>
+        <div className="hidden lg:block absolute bottom-0 right-0 w-64 h-64 bg-blue-400/3 rounded-full blur-2xl translate-x-32 translate-y-32"></div>
 
-          {/* Sección Izquierda - Imagen y Carrusel */}
-          <div className="space-y-4 sm:space-y-6">
-            {/* Imagen Principal */}
-            <Card className="overflow-hidden shadow-2xl">
-              <CardBody className="p-0">
-               <div className="relative w-full h-64 sm:h-80 lg:h-96">
-                <img
-                  src={imagenPrincipal}
-                  alt="Principal"
-                  loading="eager"
-                  className="w-full h-full object-cover"
-                  onLoad={() => handleImageLoad(imagenPrincipal)}
-                />
-                {!loadedImages.has(imagenPrincipal) && (
-                  <Skeleton className="absolute inset-0 animate-pulse bg-gray-200" />
-                )}
-              </div>
-
-              </CardBody>
-            </Card>
-
-            {/* Carrusel de Imágenes Interiores */}
-            <Card className="shadow-xl">
-              <CardBody className="p-3 sm:p-4">
-                <div className="flex items-center justify-between mb-3 sm:mb-4">
-                  {isLoading ? (
-                    <Skeleton className="w-32 h-6 animate-pulse bg-gray-200" />
-                  ) : (
-                    <h3 className="text-base sm:text-lg font-semibold text-gray-800">
-                      Galería Interior
-                    </h3>
-                  )}
-                  <div className="flex gap-2">
-                    <Button
-                      isIconOnly
-                      size="sm"
-                      variant="flat"
-                      onPress={prevSlide}
-                      isDisabled={totalPages <= 1 || isLoading}
-                      className="bg-white/80 hover:bg-white"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      isIconOnly
-                      size="sm"
-                      variant="flat"
-                      onPress={nextSlide}
-                      isDisabled={totalPages <= 1 || isLoading}
-                      className="bg-white/80 hover:bg-white"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-2 gap-2 sm:gap-3">
-                  {getCurrentImages().map((imagen, index) => (
-                    <div
-                      key={`${currentIndex}-${index}`}
-                      className="relative overflow-hidden rounded-lg group cursor-pointer w-full"
-                    >
-                      {!loadedImages.has(imagen) ? (
-                        <Skeleton className="w-full h-24 sm:h-32 animate-pulse bg-gray-200" />
-                      ) : (
-                        <>
-                          <img
-                            src={imagen}
-                            alt={`Interior ${currentIndex * itemsPerPage + index + 1}`}
-                            className="w-full h-24 sm:h-32 object-cover transition-transform duration-300 group-hover:scale-110"
-                            loading="lazy"
-                          />
-                          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
-                        </>
-                      )}
-                    </div>
-                  ))}
-                </div>
-
-                {totalPages > 1 && !isLoading && (
-                  <div className="flex justify-center mt-3 sm:mt-4 gap-2">
-                    {Array.from({ length: totalPages }, (_, i) => (
-                      <button
-                        key={i}
-                        onClick={() => setCurrentIndex(i)}
-                        className={`w-2 h-2 rounded-full transition-colors ${
-                          i === currentIndex ? 'bg-blue-600' : 'bg-gray-300'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                )}
-              </CardBody>
-            </Card>
+        <div className="relative max-w-7xl mx-auto p-4 sm:p-6">
+          {/* Header simplificado */}
+          <div className="text-center mb-8 mt-20">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-[#20317a] to-blue-600 rounded-2xl mb-6 shadow-lg">
+              <Home className="w-8 h-8 text-white" />
+            </div>
+            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">
+              Detalles del{" "}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#20317a] to-blue-600">
+                Proyecto
+              </span>
+            </h1>
+            <p className="text-gray-600 max-w-2xl mx-auto">Explora cada detalle de esta exclusiva propiedad</p>
           </div>
 
-          {/* Sección Derecha - Características */}
-          <div className="space-y-4 sm:space-y-6">
-            <Card className="shadow-2xl">
-              <CardBody className="p-4 sm:p-6">
-                {/* Encabezado */}
-                <div className="mb-4 sm:mb-6">
-                  {isLoading ? (
-                    <>
-                      <Skeleton className="w-3/4 h-8 mb-2 animate-pulse bg-gray-200" />
-                      <Skeleton className="w-1/2 h-5 mb-4 animate-pulse bg-gray-200" />
-                      <Skeleton className="w-1/3 h-10 animate-pulse bg-gray-200" />
-                    </>
-                  ) : (
-                    <>
-                      <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
-                        {caracteristicas.nombre}
-                      </h1>
-                      <div className="flex items-center text-gray-600 mb-4">
-                        <MapPin className="w-4 h-4 mr-2" />
-                        <span className="text-sm sm:text-base">{caracteristicas.ubicacion}</span>
-                      </div>
-                      <div className="text-3xl sm:text-4xl font-bold text-blue-600">
-                        {caracteristicas.precio}
-                      </div>
-                    </>
-                  )}
-                </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+            {/* Sección Izquierda - Imagen y Carrusel */}
+            <div className="space-y-6">
+              {/* Imagen Principal Optimizada */}
+              <Card className="group overflow-hidden shadow-xl bg-white border border-gray-200 hover:shadow-2xl transition-shadow duration-300">
+                <CardBody className="p-0 relative">
+                  <div className="relative w-full h-64 sm:h-80 lg:h-96 overflow-hidden">
+                    <img
+                      src={imagenPrincipal || "/placeholder.svg"}
+                      alt="Principal"
+                      loading="eager"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 cursor-pointer"
+                      onLoad={() => handleImageLoad(imagenPrincipal)}
+                      onClick={() => openLightbox(0)}
+                    />
+                    {!loadedImages.has(imagenPrincipal) && <Skeleton className="absolute inset-0 bg-gray-200" />}
 
-                {/* Especificaciones Principales */}
-                <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6">
-                  {isLoading ? (
-                    Array.from({ length: 4 }, (_, i) => (
-                      <Skeleton key={i} className="h-20 sm:h-24 rounded-lg animate-pulse bg-gray-200" />
-                    ))
-                  ) : (
-                    <>
-                      <div className="flex items-center justify-center p-3 sm:p-4 bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg">
-                        <Bed className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600 mr-2 sm:mr-3" />
-                        <div>
-                          <div className="font-semibold text-base sm:text-lg">{caracteristicas.habitaciones}</div>
-                          <div className="text-xs sm:text-sm text-gray-600">Habitaciones</div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-center p-3 sm:p-4 bg-gradient-to-r from-green-50 to-green-100 rounded-lg">
-                        <Bath className="w-5 h-5 sm:w-6 sm:h-6 text-green-600 mr-2 sm:mr-3" />
-                        <div>
-                          <div className="font-semibold text-base sm:text-lg">{caracteristicas.banos}</div>
-                          <div className="text-xs sm:text-sm text-gray-600">Baños</div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-center p-3 sm:p-4 bg-gradient-to-r from-purple-50 to-purple-100 rounded-lg">
-                        <Car className="w-5 h-5 sm:w-6 sm:h-6 text-purple-600 mr-2 sm:mr-3" />
-                        <div>
-                          <div className="font-semibold text-base sm:text-lg">{caracteristicas.garaje}</div>
-                          <div className="text-xs sm:text-sm text-gray-600">Garajes</div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-center p-3 sm:p-4 bg-gradient-to-r from-orange-50 to-orange-100 rounded-lg">
-                        <Maximize className="w-5 h-5 sm:w-6 sm:h-6 text-orange-600 mr-2 sm:mr-3" />
-                        <div>
-                          <div className="font-semibold text-base sm:text-lg">{caracteristicas.area}</div>
-                          <div className="text-xs sm:text-sm text-gray-600">Área total</div>
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
-
-                {/* Descripción */}
-                <div className="mb-4 sm:mb-6">
-                  {isLoading ? (
-                    <>
-                      <Skeleton className="w-1/3 h-6 mb-3 animate-pulse bg-gray-200" />
-                      <Skeleton className="w-full h-4 mb-2 animate-pulse bg-gray-200" />
-                      <Skeleton className="w-full h-4 mb-2 animate-pulse bg-gray-200" />
-                      <Skeleton className="w-3/4 h-4 animate-pulse bg-gray-200" />
-                    </>
-                  ) : (
-                    <>
-                      <h3 className="text-lg sm:text-xl font-semibold mb-3 text-gray-800">Descripción</h3>
-                      <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-                        {caracteristicas.descripcion}
-                      </p>
-                    </>
-                  )}
-                </div>
-
-                {/* Amenidades */}
-                <div className="mb-4 sm:mb-6">
-                  {isLoading ? (
-                    <>
-                      <Skeleton className="w-1/4 h-6 mb-4 animate-pulse bg-gray-200" />
-                      <div className="flex flex-wrap gap-2">
-                        {Array.from({ length: 6 }, (_, i) => (
-                          <Skeleton key={i} className="w-24 h-8 rounded-full animate-pulse bg-gray-200" />
-                        ))}
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <h3 className="text-lg sm:text-xl font-semibold mb-4 text-gray-800">Amenidades</h3>
-                      <div className="flex flex-wrap gap-2">
-                        {caracteristicas.amenidades.map((amenidad, index) => (
-                          <Chip
-                            key={index}
-                            variant="flat"
-                            color="primary"
-                            startContent={getIcon(amenidad)}
-                            className="text-xs sm:text-sm"
+                    {/* Overlay simplificado */}
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300">
+                      <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <div className="flex gap-2">
+                          <Button
+                            isIconOnly
+                            size="sm"
+                            className="bg-white/95 hover:bg-white text-gray-700 shadow-lg"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              openLightbox(0)
+                            }}
                           >
-                            {amenidad}
-                          </Chip>
-                        ))}
+                            <ZoomIn className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            isIconOnly
+                            size="sm"
+                            className="bg-white/95 hover:bg-white text-gray-700 shadow-lg"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setIsFavorite(!isFavorite)
+                            }}
+                          >
+                            <Heart className={`w-4 h-4 ${isFavorite ? "fill-red-500 text-red-500" : ""}`} />
+                          </Button>
+                        </div>
+                        <Button
+                          isIconOnly
+                          size="sm"
+                          className="bg-white/95 hover:bg-white text-gray-700 shadow-lg"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            handleShare()
+                          }}
+                        >
+                          {shareSuccess ? <Check className="w-4 h-4 text-green-600" /> : <Share2 className="w-4 h-4" />}
+                        </Button>
                       </div>
-                    </>
-                  )}
-                </div>
+                    </div>
+                  </div>
+                </CardBody>
+              </Card>
 
-                {/* Botones de Acción */}
-                <div className="flex flex-col sm:flex-row gap-3">
-                  {isLoading ? (
-                    <>
-                      <Skeleton className="h-12 sm:h-14 flex-1 rounded-lg animate-pulse bg-gray-200" />
-                      <Skeleton className="h-12 sm:h-14 flex-1 rounded-lg animate-pulse bg-gray-200" />
-                    </>
-                  ) : (
-                     <>
+              {/* Carrusel Optimizado */}
+              <Card className="shadow-xl bg-white border border-gray-200">
+                <CardBody className="p-6">
+                  <div className="flex items-center justify-between mb-6">
+                    {isLoading ? (
+                      <Skeleton className="w-32 h-6 bg-gray-200" />
+                    ) : (
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 bg-gradient-to-br from-[#20317a] to-blue-600 rounded-lg">
+                          <ZoomIn className="w-4 h-4 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-bold text-gray-900">Galería Interior</h3>
+                          <p className="text-sm text-gray-600">{imagenesInteriores?.length || 0} imágenes</p>
+                        </div>
+                      </div>
+                    )}
+                    <div className="flex gap-2">
                       <Button
-                        className="flex-1 sm:flex-1 bg-[#274589] text-white font-semibold sm:py-2"
-                        startContent={<MessageCircle className="w-5 h-5" />}
-                        onPress={() => window.open('https://wa.me/1234567890?text=Hola, estoy interesado en la propiedad ' + caracteristicas.nombre, '_blank')}
+                        isIconOnly
+                        size="sm"
+                        className="bg-gray-100 hover:bg-[#20317a] hover:text-white transition-colors duration-300"
+                        onPress={prevSlide}
+                        isDisabled={totalPages <= 1 || isLoading}
                       >
-                        Contactar por WhatsApp
+                        <ChevronLeft className="w-4 h-4" />
                       </Button>
-                    </>
+                      <Button
+                        isIconOnly
+                        size="sm"
+                        className="bg-gray-100 hover:bg-[#20317a] hover:text-white transition-colors duration-300"
+                        onPress={nextSlide}
+                        isDisabled={totalPages <= 1 || isLoading}
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    {currentImages.map((imagen, index) => {
+                      const globalIndex = currentIndex * itemsPerPage + index + 1
+                      const isImageLoaded = loadedImages.has(imagen)
+
+                      return (
+                        <div
+                          key={`${currentIndex}-${index}`}
+                          className="relative overflow-hidden rounded-xl group cursor-pointer bg-white shadow-md hover:shadow-lg transition-shadow duration-300"
+                          onClick={() => openLightbox(globalIndex)}
+                        >
+                          {!isImageLoaded ? (
+                            <div className="w-full h-32 sm:h-36 bg-gray-200 animate-pulse rounded-xl flex items-center justify-center">
+                              <div className="text-gray-400 text-sm">Cargando...</div>
+                            </div>
+                          ) : (
+                            <>
+                              <img
+                                src={imagen || "/placeholder.svg"}
+                                alt={`Interior ${globalIndex}`}
+                                className="w-full h-32 sm:h-36 object-cover transition-transform duration-300 group-hover:scale-105"
+                                loading="lazy"
+                              />
+                              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
+                              <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                <div className="p-2 bg-white/95 rounded-full shadow-lg">
+                                  <ZoomIn className="w-4 h-4 text-gray-700" />
+                                </div>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+
+                  {totalPages > 1 && !isLoading && (
+                    <div className="flex justify-center mt-6 gap-2">
+                      {Array.from({ length: totalPages }, (_, i) => (
+                        <button
+                          key={i}
+                          onClick={() => setCurrentIndex(i)}
+                          className={`w-3 h-3 rounded-full transition-all duration-300 ${
+                            i === currentIndex ? "bg-[#20317a] scale-125" : "bg-gray-300 hover:bg-gray-400"
+                          }`}
+                        />
+                      ))}
+                    </div>
                   )}
-                </div>
-              </CardBody>
-            </Card>
+                </CardBody>
+              </Card>
+            </div>
+
+            {/* Sección Derecha - Características Optimizada */}
+            <div className="space-y-6">
+              <Card className="shadow-xl bg-white border border-gray-200">
+                <CardBody className="p-6">
+                  {/* Encabezado */}
+                  <div className="mb-8">
+                    {isLoading ? (
+                      <>
+                        <Skeleton className="w-3/4 h-8 mb-3 bg-gray-200" />
+                        <Skeleton className="w-1/2 h-5 mb-4 bg-gray-200" />
+                        <Skeleton className="w-1/3 h-10 bg-gray-200" />
+                      </>
+                    ) : (
+                      <>
+                        <div className="mb-4">
+                          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">
+                            {caracteristicas?.nombre}
+                          </h1>
+                          <div className="flex items-center text-gray-600 mb-4">
+                            <div className="p-1 bg-gradient-to-br from-[#20317a] to-blue-600 rounded-md mr-2">
+                              <MapPin className="w-3 h-3 text-white" />
+                            </div>
+                            <span className="text-sm sm:text-base font-medium">{caracteristicas?.ubicacion}</span>
+                          </div>
+                        </div>
+                        <div className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl shadow-lg">
+                          <span className="text-2xl sm:text-3xl font-bold text-white">
+                            {formatearPrecio(caracteristicas?.precio)}
+                          </span>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Especificaciones Principales */}
+                  <div className="grid grid-cols-2 gap-4 mb-8">
+                    {isLoading ? (
+                      Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-24 rounded-xl bg-gray-200" />)
+                    ) : (
+                      <>
+                        <div className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl hover:shadow-md transition-shadow duration-300">
+                          <div className="flex items-center">
+                            <div className="p-2 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg mr-3">
+                              <Bed className="w-5 h-5 text-white" />
+                            </div>
+                            <div>
+                              <div className="font-bold text-lg text-gray-900">{caracteristicas?.habitaciones}</div>
+                              <div className="text-sm text-gray-600">Habitaciones</div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="p-4 bg-gradient-to-br from-cyan-50 to-cyan-100 rounded-xl hover:shadow-md transition-shadow duration-300">
+                          <div className="flex items-center">
+                            <div className="p-2 bg-gradient-to-br from-cyan-500 to-cyan-600 rounded-lg mr-3">
+                              <Bath className="w-5 h-5 text-white" />
+                            </div>
+                            <div>
+                              <div className="font-bold text-lg text-gray-900">{caracteristicas?.banos}</div>
+                              <div className="text-sm text-gray-600">Baños</div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl hover:shadow-md transition-shadow duration-300">
+                          <div className="flex items-center">
+                            <div className="p-2 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg mr-3">
+                              <Car className="w-5 h-5 text-white" />
+                            </div>
+                            <div>
+                              <div className="font-bold text-lg text-gray-900">{caracteristicas?.garaje}</div>
+                              <div className="text-sm text-gray-600">Garajes</div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="p-4 bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl hover:shadow-md transition-shadow duration-300">
+                          <div className="flex items-center">
+                            <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg mr-3">
+                              <Maximize className="w-5 h-5 text-white" />
+                            </div>
+                            <div>
+                              <div className="font-bold text-lg text-gray-900">{caracteristicas?.area}</div>
+                              <div className="text-sm text-gray-600">Área total</div>
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Descripción */}
+                  <div className="mb-8">
+                    {isLoading ? (
+                      <>
+                        <Skeleton className="w-1/3 h-6 mb-4 bg-gray-200" />
+                        <Skeleton className="w-full h-4 mb-2 bg-gray-200" />
+                        <Skeleton className="w-full h-4 mb-2 bg-gray-200" />
+                        <Skeleton className="w-3/4 h-4 bg-gray-200" />
+                      </>
+                    ) : (
+                      <div className="p-6 bg-gray-50 rounded-xl border border-gray-100">
+                        <h3 className="text-xl font-bold mb-4 text-gray-900 flex items-center gap-2">
+                          <div className="w-2 h-2 bg-[#20317a] rounded-full"></div>
+                          Descripción
+                        </h3>
+                        <p className="text-gray-700 leading-relaxed">{caracteristicas?.descripcion}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Amenidades */}
+                  <div className="mb-8">
+                    {isLoading ? (
+                      <>
+                        <Skeleton className="w-1/4 h-6 mb-4 bg-gray-200" />
+                        <div className="flex flex-wrap gap-2">
+                          {Array.from({ length: 6 }, (_, i) => (
+                            <Skeleton key={i} className="w-24 h-8 rounded-full bg-gray-200" />
+                          ))}
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <h3 className="text-xl font-bold mb-4 text-gray-900 flex items-center gap-2">
+                          <div className="w-2 h-2 bg-[#20317a] rounded-full"></div>
+                          Amenidades
+                        </h3>
+                        <div className="flex flex-wrap gap-3">
+                          {caracteristicas?.amenidades?.map((amenidad, index) => (
+                            <Chip
+                              key={index}
+                              className="bg-[#20317a]/10 border border-[#20317a]/20 text-[#20317a] font-semibold hover:bg-[#20317a] hover:text-white transition-colors duration-300"
+                              startContent={getIcon(amenidad)}
+                            >
+                              {amenidad}
+                            </Chip>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Botones de Acción */}
+                  <div className="space-y-4">
+                    {isLoading ? (
+                      <>
+                        <Skeleton className="h-14 w-full rounded-xl bg-gray-200" />
+                        <Skeleton className="h-12 w-full rounded-xl bg-gray-200" />
+                      </>
+                    ) : (
+                      <>
+                        <Button
+                          className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-4 text-lg shadow-lg hover:shadow-xl transition-all duration-300"
+                          startContent={<MessageCircle className="w-5 h-5" />}
+                          onPress={() =>
+                            window.open(
+                              "https://wa.me/1234567890?text=Hola, estoy interesado en la propiedad " +
+                                caracteristicas?.nombre,
+                              "_blank",
+                            )
+                          }
+                        >
+                          Contactar por WhatsApp
+                        </Button>
+
+                        <Button
+                          className="w-full bg-gradient-to-r from-[#20317a] to-blue-600 hover:from-[#20317a]/90 hover:to-blue-600/90 text-white font-bold py-3 shadow-lg hover:shadow-xl transition-all duration-300"
+                          startContent={shareSuccess ? <Check className="w-5 h-5" /> : <Share2 className="w-5 h-5" />}
+                          onPress={handleShare}
+                        >
+                          {shareSuccess ? "Enlace Copiado!" : "Compartir Propiedad"}
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                </CardBody>
+              </Card>
+            </div>
           </div>
         </div>
+
+        {/* Notificación de compartir exitoso */}
+        {shareSuccess && (
+          <div className="fixed top-4 right-4 z-50 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-2 animate-in slide-in-from-right duration-300">
+            <Check className="w-5 h-5" />
+            <span>¡Enlace copiado al portapapeles!</span>
+          </div>
+        )}
+
+        {/* Modal Lightbox Optimizado */}
+        <Modal
+          isOpen={isLightboxOpen}
+          onClose={closeLightbox}
+          size="full"
+          hideCloseButton
+          classNames={{
+            base: "bg-black/95",
+            backdrop: "bg-black/80",
+          }}
+        >
+          <ModalContent>
+            <ModalBody className="p-0 flex items-center justify-center relative">
+              {/* Botón cerrar */}
+              <Button
+                isIconOnly
+                className="absolute top-4 right-4 z-50 bg-white/20 hover:bg-white/30 text-white border border-white/20"
+                onPress={closeLightbox}
+              >
+                <X className="w-6 h-6" />
+              </Button>
+
+              {/* Contador de imágenes */}
+              <div className="absolute top-4 left-4 z-50 px-4 py-2 bg-black/70 rounded-full text-white text-sm font-medium">
+                {lightboxIndex + 1} / {allImages.length}
+              </div>
+
+              {/* Imagen principal con tamaño controlado */}
+              <div className="relative w-full h-full flex items-center justify-center p-8">
+                <img
+                  src={allImages[lightboxIndex] || "/placeholder.svg"}
+                  alt={`Imagen ${lightboxIndex + 1}`}
+                  className="max-w-[90vw] max-h-[80vh] w-auto h-auto object-contain rounded-lg shadow-2xl"
+                  style={{ maxWidth: "90vw", maxHeight: "80vh" }}
+                />
+              </div>
+
+              {/* Botones de navegación */}
+              <Button
+                isIconOnly
+                className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/30 text-white border border-white/20 w-12 h-12"
+                onPress={prevLightboxImage}
+                isDisabled={allImages.length <= 1}
+              >
+                <ChevronLeft className="w-6 h-6" />
+              </Button>
+
+              <Button
+                isIconOnly
+                className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/30 text-white border border-white/20 w-12 h-12"
+                onPress={nextLightboxImage}
+                isDisabled={allImages.length <= 1}
+              >
+                <ChevronRight className="w-6 h-6" />
+              </Button>
+
+              {/* Miniaturas optimizadas */}
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 max-w-[90vw] overflow-x-auto px-4 scrollbar-hide">
+                {allImages.map((img, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setLightboxIndex(index)}
+                    className={`flex-shrink-0 w-16 h-12 rounded-lg overflow-hidden border-2 transition-all duration-300 ${
+                      index === lightboxIndex
+                        ? "border-white scale-110"
+                        : "border-white/30 hover:border-white/60 opacity-70 hover:opacity-100"
+                    }`}
+                  >
+                    <img
+                      src={img || "/placeholder.svg"}
+                      alt={`Miniatura ${index + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            </ModalBody>
+          </ModalContent>
+        </Modal>
       </div>
     </CustomNavbar>
-  );
-};
+  )
+}
 
-export default ProyectoConCarrusel;
+export default ProyectoConCarrusel
+

@@ -8,11 +8,11 @@ export const NosotrosSection = () => {
   return (
     <section
       id="nosotros"
-      className="flex flex-col-reverse md:flex-row items-center justify-center gap-4 md:gap-8 px-4 md:px-6 max-w-7xl mx-auto min-h-[calc(100vh-80px)] pt-24 md:pt-32 overflow-x-hidden"
+      className="flex flex-col-reverse md:flex-row items-center justify-center gap-4 md:gap-8 px-0 md:px-6 max-w-7xl mx-auto min-h-[calc(100vh-80px)] pt-4 md:pt-0 overflow-x-hidden"
     >
       {/* Texto con animación suave */}
       <motion.div
-        className="w-full md:w-1/2 text-center md:text-left pl-0 md:pl-12 h-full flex flex-col justify-center space-y-6 md:space-y-8"
+        className="w-full md:w-1/2 text-center md:text-left pl-4 md:pl-12 h-full flex flex-col justify-center space-y-6 md:space-y-8"
         initial={{ x: -80, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
         transition={{ duration: 1.2, ease: 'easeInOut' }}
@@ -27,7 +27,7 @@ export const NosotrosSection = () => {
           </p>
         </div>
 
-        <div className="flex justify-center md:justify-start pt-4">
+        <div className="flex justify-center md:justify-start pt-4 px-4 md:px-0">
           <Button
             onPress={() => navigate('/conocenos')}
             variant="bordered"
@@ -43,7 +43,7 @@ export const NosotrosSection = () => {
       </motion.div>
 
       {/* Imagen sin bordes y pegada arriba/abajo/derecha */}
-      <div className="w-full md:w-1/2 h-full flex justify-center items-stretch md:items-center">
+      <div className="w-[120vw] md:w-1/2 h-full flex justify-center items-stretch md:items-center -ml-[10vw] md:ml-0 -mt-8 md:mt-0">
         <img
           src="/jefe.jpg"
           alt="Nuestro equipo"

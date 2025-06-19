@@ -1,8 +1,9 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import type { ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import type React from "react"
+
+import { useState } from "react"
+import { useNavigate } from "react-router-dom"
 import {
   Navbar,
   NavbarBrand,
@@ -11,31 +12,16 @@ import {
   NavbarMenu,
   NavbarMenuItem,
   NavbarMenuToggle,
-} from "@heroui/navbar";
-import {
-  Button,
-  Dropdown,
-  DropdownItem,
-  DropdownMenu,
-  DropdownTrigger,
-  Link,
-} from "@heroui/react";
-import { 
-  ChevronDown, 
-  Phone, 
-  Mail, 
-  MapPin, 
-  Instagram, 
-  Facebook, 
-  Linkedin 
-} from "lucide-react";
+} from "@heroui/navbar"
+import { Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Link } from "@heroui/react"
+import { ChevronDown, Phone, Mail, MapPin, Instagram, Facebook, Linkedin } from "lucide-react"
 
 export const AcmeLogo = () => {
-  const navigate = useNavigate();
-  
+  const navigate = useNavigate()
+
   const handleLogoClick = () => {
-    navigate("/");
-  };
+    navigate("/")
+  }
 
   return (
     <img
@@ -44,15 +30,15 @@ export const AcmeLogo = () => {
       className="w-40 h-40 sm:w-48 sm:h-48 cursor-pointer hover:opacity-80 transition-opacity"
       onClick={handleLogoClick}
     />
-  );
-};
+  )
+}
 
 const navItems = [
   { id: "", label: "Inicio" },
   { id: "nosotros", label: "Nosotros" },
   { id: "servicios", label: "Servicios" },
-  { id: "clientes", label: "Clientes" },
-];
+  { id: "testimonios", label: "Testimonios" },
+]
 
 const servicioOptions = [
   {
@@ -65,39 +51,39 @@ const servicioOptions = [
     label: "Nuestros proyectos destacados",
     description: "Explora nuestro trabajo",
   },
-];
+]
 
 const CustomNavbar = ({ children }: { children: React.ReactNode }) => {
-  const [activeItem, setActiveItem] = useState("inicio");
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activeItem, setActiveItem] = useState("inicio")
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   const handleClick = (id: string) => {
-    setActiveItem(id);
+    setActiveItem(id)
     // Scroll to section
-    const section = document.getElementById(id);
+    const section = document.getElementById(id)
     if (section) {
-      section.scrollIntoView({ behavior: "smooth" });
+      section.scrollIntoView({ behavior: "smooth" })
     }
-  };
+  }
 
   const handleMobileClick = (id: string) => {
-    setActiveItem(id);
-    setIsMenuOpen(false); // Cerrar el menú móvil
+    setActiveItem(id)
+    setIsMenuOpen(false) // Cerrar el menú móvil
     // Scroll to section
-    const section = document.getElementById(id);
+    const section = document.getElementById(id)
     if (section) {
-      section.scrollIntoView({ behavior: "smooth" });
+      section.scrollIntoView({ behavior: "smooth" })
     }
-  };
+  }
 
   const handleServicioChange: (key: React.Key) => void = (key) => {
-    const keyStr = String(key);
-    const section = document.getElementById(keyStr);
-    setActiveItem(keyStr);
+    const keyStr = String(key)
+    const section = document.getElementById(keyStr)
+    setActiveItem(keyStr)
     if (section) {
-      section.scrollIntoView({ behavior: "smooth" });
+      section.scrollIntoView({ behavior: "smooth" })
     }
-  };
+  }
 
   return (
     <>
@@ -161,17 +147,14 @@ const CustomNavbar = ({ children }: { children: React.ReactNode }) => {
                     onAction={handleServicioChange}
                   >
                     {servicioOptions.map((servicio) => (
-                      <DropdownItem
-                        key={servicio.key}
-                        description={servicio.description}
-                      >
+                      <DropdownItem key={servicio.key} description={servicio.description}>
                         {servicio.label}
                       </DropdownItem>
                     ))}
                   </DropdownMenu>
                 </Dropdown>
               </NavbarItem>
-            )
+            ),
           )}
         </NavbarContent>
 
@@ -201,11 +184,7 @@ const CustomNavbar = ({ children }: { children: React.ReactNode }) => {
         <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-8 text-sm">
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <img
-                src="/Arquieba-1.svg"
-                alt="Logo de Arquieba"
-                className="w-12 h-12"
-              />
+              <img src="/Arquieba-1.svg" alt="Logo de Arquieba" className="w-12 h-12" />
               <h3 className="font-bold text-lg">Arquieba SRL</h3>
             </div>
             <p>Nos especializamos en hacer realidad tus sueños arquitectónicos.</p>
@@ -215,7 +194,7 @@ const CustomNavbar = ({ children }: { children: React.ReactNode }) => {
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4" />
-                <p>(809) 555-1234</p>
+                <p>(829) 962-7481</p>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4" />
@@ -230,26 +209,20 @@ const CustomNavbar = ({ children }: { children: React.ReactNode }) => {
           <div>
             <h3 className="font-bold mb-4 text-lg">Síguenos</h3>
             <div className="space-y-3">
-              <a 
-                href="https://www.instagram.com/arquieba.srl" 
-                target="_blank" 
-                rel="noreferrer" 
+              <a
+                href="https://www.instagram.com/arquieba.srl"
+                target="_blank"
+                rel="noreferrer"
                 className="flex items-center gap-2 hover:text-pink-400 transition-colors"
               >
                 <Instagram className="w-4 h-4" />
                 <span>Instagram</span>
               </a>
-              <a 
-                href="#" 
-                className="flex items-center gap-2 hover:text-blue-400 transition-colors"
-              >
+              <a href="#" className="flex items-center gap-2 hover:text-blue-400 transition-colors">
                 <Facebook className="w-4 h-4" />
                 <span>Facebook</span>
               </a>
-              <a 
-                href="#" 
-                className="flex items-center gap-2 hover:text-blue-300 transition-colors"
-              >
+              <a href="#" className="flex items-center gap-2 hover:text-blue-300 transition-colors">
                 <Linkedin className="w-4 h-4" />
                 <span>LinkedIn</span>
               </a>
@@ -261,7 +234,7 @@ const CustomNavbar = ({ children }: { children: React.ReactNode }) => {
         </div>
       </footer>
     </>
-  );
-};
+  )
+}
 
-export default CustomNavbar;
+export default CustomNavbar

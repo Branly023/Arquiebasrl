@@ -18,22 +18,29 @@ export interface Proyecto {
 export const proyectosData: Proyecto[] = [
   {
     "id": 1,
-    "nombre": "Residencial El Mirador",
-    "tipo": "Residencial",
+    "nombre": "Villa Jardines del Sol",
+    "tipo": "Villa Duplex",
     "ubicacion": "Santo Domingo, República Dominicana",
-    "precio": 1850000,
-    "habitaciones": 4,
+    "precio": 4850000,
+    "habitaciones": 3,
     "banos": 3,
     "garaje": 2,
     "area": "420 m²",
     "amenidades": ["Piscina comunitaria", "Área de juegos", "WiFi", "Aire acondicionado", "Cocina moderna", "Terraza", "Seguridad 24/7", "Gimnasio"],
     "descripcion": "Elegante residencial ubicado en una zona privilegiada de Santo Domingo. Con amplios espacios y acabados de primera calidad, ofrece la perfecta combinación entre comodidad y estilo de vida moderno.",
-    "imagenPrincipal": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&h=600&fit=crop",
+    "imagenPrincipal": "/proyectos2/grupo-de-2-objetos-9.png",
     "imagenesInteriores": [
-      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=400&h=300&fit=crop",
-      "https://images.unsplash.com/photo-1600607687644-c7171b42498b?w=400&h=300&fit=crop",
-      "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=400&h=300&fit=crop",
-      "https://images.unsplash.com/photo-1600607688960-e095e31f8de4?w=400&h=300&fit=crop"
+      "/proyectos2/grupo-de-2-objetos-15.png",
+      "/proyectos2/grupo-de-2-objetos-35.png",
+      "/proyectos2/grupo-de-2-objetos-38.png",
+      "/proyectos2/grupo-de-2-objetos-16.png",
+      "/proyectos2/grupo-de-2-objetos-18.png",
+      "/proyectos2/grupo-de-2-objetos-37.png",
+      "/proyectos2/grupo-de-2-objetos-26.png",
+      "/proyectos2/grupo-de-2-objetos-20.png",
+      "/proyectos2/grupo-de-2-objetos-21.png",
+      "/proyectos2/grupo-de-2-objetos-7.png",
+      "/proyectos2/grupo-de-2-objetos-11.png",
     ]
   },
   {
@@ -42,40 +49,64 @@ export const proyectosData: Proyecto[] = [
     "tipo": "Villa de lujo",
     "ubicacion": "La Romana, República Dominicana",
     "precio": 3200000,
-    "habitaciones": 6,
+    "habitaciones": 4,
     "banos": 5,
     "garaje": 3,
     "area": "850 m²",
     "amenidades": ["Piscina privada", "Jardín tropical", "WiFi", "Aire acondicionado", "Cocina gourmet", "Terraza panorámica", "Seguridad 24/7", "Cancha de tenis"],
     "descripcion": "Majestuosa villa rodeada de exuberante vegetación tropical. Diseño arquitectónico único que combina lujo y naturaleza, ofreciendo privacidad total y vistas espectaculares.",
-    "imagenPrincipal": "https://images.unsplash.com/photo-1613977257363-707ba9348227?w=800&h=600&fit=crop",
+    "imagenPrincipal": "/proyectos/grupo-de-2-objetos-4.png",
     "imagenesInteriores": [
-      "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=300&fit=crop",
-      "https://images.unsplash.com/photo-1620626011761-996317b8d101?w=800&h=600&fit=crop",
-      "https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=800&h=600&fit=crop",
-      "https://images.unsplash.com/photo-1618219908412-a29a1bb7b86e?w=800&h=600&fit=crop"
+      "/proyectos/grupo-de-2-objetos-41.png",
+      "/proyectos/grupo-de-2-objetos-50.png",
+      "/proyectos/grupo-de-2-objetos-51.png",
+      "/proyectos/grupo-de-2-objetos-52.png",
+      "/proyectos/grupo-de-2-objetos-53.png",
+      "/proyectos/grupo-de-2-objetos-48.png",
+      "/proyectos/grupo-de-2-objetos-47.png",
+      "/proyectos/grupo-de-2-objetos-62.png",
+      "/proyectos/grupo-de-2-objetos-60.png",
+      "/proyectos/grupo-de-2-objetos-73.png",
+      "/proyectos/grupo-de-2-objetos-77.png",
+      "/proyectos/grupo-de-2-objetos-45.png",
+      "/proyectos/grupo-de-2-objetos-67.png",
+      "/proyectos/grupo-de-2-objetos-57.png",
+
     ]
   },
   {
-    "id": 3,
-    "nombre": "Torre Central",
-    "tipo": "Apartamento de lujo",
-    "ubicacion": "Distrito Nacional, República Dominicana",
-    "precio": 2450000,
-    "habitaciones": 3,
-    "banos": 2,
-    "garaje": 2,
-    "area": "180 m²",
-    "amenidades": ["Piscina en azotea", "Gym moderno", "WiFi", "Aire acondicionado", "Cocina integrada", "Balcón", "Seguridad 24/7", "Área social"],
-    "descripcion": "Moderno apartamento en el corazón de la ciudad. Torre de lujo con acabados premium y vistas panorámicas. Perfecta ubicación para el estilo de vida urbano.",
-    "imagenPrincipal": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&h=600&fit=crop",
-    "imagenesInteriores": [
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400&h=300&fit=crop",
-      "https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=400&h=300&fit=crop",
-      "https://images.unsplash.com/photo-1560448204-61dc36dc98c8?w=400&h=300&fit=crop",
-      "https://images.unsplash.com/photo-1560448204-e1c5b0b4b4f4?w=400&h=300&fit=crop"
-    ]
-  },
+  "id": 4,
+  "nombre": "Villa Tai",
+  "tipo": "Villa de lujo",
+  "ubicacion": "Residencial Carey 04, Playa Nueva Romana, República Dominicana",
+  "precio": 32505000,
+  "habitaciones": 4,
+  "banos": 4.5,
+  "garaje": 2,
+  "area": "310 m² construcción",
+  "amenidades": [
+    "Piscina privada",
+    "Terraza destechada",
+    "Sala de estar (Family room)",
+    "Instalaciones de aire acondicionado",
+    "Línea blanca incluida",
+    "Puertas de madera de roble",
+    "Gabinetes en melamina y roble",
+    "Clósets laminados",
+    "Topes de cuarzo",
+    "Escalera flotante de hierro, madera y/o vidrio",
+    "Pisos de mármol y porcelanato"
+  ],
+  "descripcion": "Villa contemporánea a estrenar en Playa Nueva Romana. Diseño abierto con acabados premium, piscina y amplias áreas sociales. Financiamiento flexible: 10 % inicial, 40 % durante la construcción y 50 % contra entrega (febrero 2024). Perfecta para quienes buscan confort y exclusividad cerca del mar.",
+  "imagenPrincipal": "/proyectos3/RenderFrente.jpeg",
+  "imagenesInteriores": [
+    "/proyectos3/Render1.jpeg",
+    "/proyectos3/Render2.jpeg",
+    "/proyectos3/Render3.jpeg",
+    "/proyectos3/Render4.jpeg"
+  ]
+}
+,
   {
     "id": 4,
     "nombre": "Casa del Lago",
@@ -108,12 +139,14 @@ export const proyectosData: Proyecto[] = [
     "area": "120 m²",
     "amenidades": ["Piscina", "Elevador", "WiFi", "Aire acondicionado", "Cocina moderna", "Balcón", "Seguridad 24/7", "Área de BBQ"],
     "descripcion": "Apartamento contemporáneo en edificio boutique. Diseño minimalista con espacios amplios y mucha luz natural. Perfecto para parejas o profesionales jóvenes.",
-    "imagenPrincipal": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&h=600&fit=crop",
+    "imagenPrincipal": "/proyectos/grupo-de-2-objetos-5.png",
     "imagenesInteriores": [
-      "https://images.unsplash.com/photo-1586105251261-72a756497a11?w=400&h=300&fit=crop",
-      "https://images.unsplash.com/photo-1586105251234-89a756497a11?w=400&h=300&fit=crop",
-      "https://images.unsplash.com/photo-1586105251207-95a756497a11?w=400&h=300&fit=crop",
-      "https://images.unsplash.com/photo-1586105251180-101a756497a11?w=400&h=300&fit=crop"
+      "/proyectos/grupo-de-2-objetos-1.png",
+      "/proyectos/grupo-de-2-objetos-2.png",
+      "/proyectos/grupo-de-2-objetos-3.png",
+      "/proyectos/grupo-de-2-objetos-4.png",
+      "/proyectos/grupo-de-2-objetos-6.png",
+      "/proyectos/grupo-de-2-objetos-7.png"
     ]
   },
   {

@@ -1,133 +1,290 @@
-import { Button, Card, CardHeader, Image } from '@heroui/react';
-import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { proyectosData } from './data/ProyectosData';
+"use client"
+
+import { Button, Card, Image, Chip } from "@heroui/react"
+import { useEffect, useState, useCallback, useMemo } from "react"
+import { useNavigate } from "react-router-dom"
+import { proyectosData } from "./data/ProyectosData"
 
 // Interfaz para las características de la villa
 interface CaracteristicasVilla {
-  nombre: string;
-  ubicacion: string;
-  precio: string;
-  habitaciones: number;
-  banos: number;
-  garaje: number;
-  area: string;
-  amenidades: string[];
-  descripcion: string;
+  nombre: string
+  ubicacion: string
+  precio: string
+  habitaciones: number
+  banos: number
+  garaje: number
+  area: string
+  amenidades: string[]
+  descripcion: string
 }
 
 // Interfaz para las props del componente de carrusel
 interface ProyectoConCarruselProps {
-  imagenPrincipal?: string;
-  imagenesInteriores?: string[];
-  caracteristicas?: CaracteristicasVilla;
+  imagenPrincipal?: string
+  imagenesInteriores?: string[]
+  caracteristicas?: CaracteristicasVilla
 }
 
-// Datos de los proyectos (puedes mover esto a un archivo separado)
-
-
 export default function ProyectosSection() {
-  const navigate = useNavigate();
-  const [visibleCards, setVisibleCards] = useState<boolean[]>([]);
+  const navigate = useNavigate()
+  const [visibleCards, setVisibleCards] = useState<boolean[]>([])
+  const [hoveredCard, setHoveredCard] = useState<number | null>(null)
 
-  // Efecto para manejar la animación escalonada
+  // Memoizar los proyectos a mostrar
+  const proyectosAMostrar = useMemo(() => proyectosData.slice(0, 12), [])
+
+  // Optimizar la animación escalonada
   useEffect(() => {
-    const timer = setTimeout(() => {
-      proyectosData.forEach((_, index) => {
+    // Usar requestAnimationFrame para mejor rendimiento
+    const animateCards = () => {
+      proyectosAMostrar.forEach((_, index) => {
         setTimeout(() => {
-          setVisibleCards(prev => {
-            const newState = [...prev];
-            newState[index] = true;
-            return newState;
-          });
-        }, index * 150); // Cada card aparece con 150ms de diferencia
-      });
-    }, 200); // Delay inicial de 200ms
+          setVisibleCards((prev) => {
+            const newState = [...prev]
+            newState[index] = true
+            return newState
+          })
+        }, index * 50) // Reducido para animación más rápida
+      })
+    }
 
-    return () => clearTimeout(timer);
-  }, []);
+    const timer = setTimeout(animateCards, 200)
+    return () => clearTimeout(timer)
+  }, [proyectosAMostrar])
 
-  // Función para manejar la navegación y pasar datos
-  const handleProyectoClick = (proyecto: any, index: number) => {
-    console.log('Navegando a proyecto:', proyecto.nombre);
-    navigate(`/proyectos/${proyecto.id}`, { 
-      state: {
-        imagenPrincipal: proyecto.imagenPrincipal,
-        imagenesInteriores: proyecto.imagenesInteriores,
-        caracteristicas: {
-          nombre: proyecto.nombre,
-          ubicacion: proyecto.ubicacion,
-          precio: proyecto.precio,
-          habitaciones: proyecto.habitaciones,
-          banos: proyecto.banos,
-          garaje: proyecto.garaje,
-          area: proyecto.area,
-          amenidades: proyecto.amenidades,
-          descripcion: proyecto.descripcion
-        }
-      }
-    });
-  };
+  // Función optimizada para manejar la navegación
+  const handleProyectoClick = useCallback(
+    (proyecto: any, index: number) => {
+      navigate(`/proyectos/${proyecto.id}`, {
+        state: {
+          imagenPrincipal: proyecto.imagenPrincipal,
+          imagenesInteriores: proyecto.imagenesInteriores,
+          caracteristicas: {
+            nombre: proyecto.nombre,
+            ubicacion: proyecto.ubicacion,
+            precio: proyecto.precio,
+            habitaciones: proyecto.habitaciones,
+            banos: proyecto.banos,
+            garaje: proyecto.garaje,
+            area: proyecto.area,
+            amenidades: proyecto.amenidades,
+            descripcion: proyecto.descripcion,
+          },
+        },
+      })
+    },
+    [navigate],
+  )
+
+  // Funciones optimizadas para hover
+  const handleMouseEnter = useCallback((index: number) => {
+    setHoveredCard(index)
+  }, [])
+
+  const handleMouseLeave = useCallback(() => {
+    setHoveredCard(null)
+  }, [])
 
   return (
     <section
       id="proyectos"
-      className="px-6 pt-20 pb-16 mt-4 max-w-7xl mx-auto bg-gray-100"
+      className="relative px-6 pt-20 pb-20 bg-gradient-to-br from-gray-50 to-blue-50/30 overflow-hidden"
     >
-      {/* Encabezado */}
-      <div className="text-center mb-12">
-        <h2 className="text-3xl font-bold relative inline-block after:content-[''] after:absolute after:-bottom-2 after:left-1/2 after:-translate-x-1/2 after:w-20 after:h-1 after:bg-[#20317a] after:rounded">
-          Nuestros Proyectos
-        </h2>
-      </div>
+      {/* Elementos decorativos simplificados */}
+      <div className="hidden lg:block absolute top-0 left-0 w-64 h-64 bg-[#20317a]/3 rounded-full blur-2xl -translate-x-32 -translate-y-32"></div>
+      <div className="hidden lg:block absolute bottom-0 right-0 w-64 h-64 bg-blue-400/3 rounded-full blur-2xl translate-x-32 translate-y-32"></div>
 
-      {/* Grid de tarjetas con HeroUI y animaciones */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {proyectosData.slice(0, 12).map((proyecto, index) => (
-          <div
-            key={proyecto.id}
-            className={`transform transition-all duration-700 ease-out ${
-              visibleCards[index] 
-                ? 'translate-x-0 opacity-100' 
-                : '-translate-x-full opacity-0'
-            }`}
-            style={{
-              transitionDelay: `${index * 50}ms` // Pequeño delay adicional para suavizar
-            }}
-          >
-            <Card
-            isPressable
-              className="relative col-span-1 h-[300px] cursor-pointer transition-all duration-300 ease-in-out hover:opacity-80 hover:scale-[1.02] hover:shadow-xl"
-              onPress={() => handleProyectoClick(proyecto, index)}
-            >
-              <CardHeader className="absolute z-10 top-1 flex-col !items-start">
-                <p className="text-tiny text-white/60 uppercase font-bold">
-                  {proyecto.ubicacion}
-                </p>
-                <h4 className="text-white font-medium text-lg">
-                  {proyecto.nombre}
-                </h4>
-              </CardHeader>
-              <Image
-                removeWrapper
-                alt={proyecto.nombre}
-                className="z-0 w-full h-full object-cover transition-all duration-300"
-                src={proyecto.imagenPrincipal}
+      <div className="relative max-w-7xl mx-auto">
+        {/* Encabezado optimizado */}
+        <div className="text-center mb-16">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-[#20317a] to-blue-600 rounded-2xl mb-6 shadow-lg">
+            <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
               />
-            </Card>
+            </svg>
           </div>
-        ))}
-      </div>
 
-      {/* Botón "VER TODOS" */}
-      <div className="mt-12 text-center">
-        <Button
-          onPress={() => navigate('/proyectos/all')}
-          className="sm:w-auto px-8 py-3 text-lg font-semibold bg-[#20317a] text-white hover:opacity-90 rounded-md shadow transition-all duration-300 hover:scale-105"
-        >
-          VER TODOS
-        </Button>
+          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+            Nuestros{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#20317a] to-blue-600">Proyectos</span>
+          </h2>
+
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
+            Descubre las villas y residencias que hemos construido con pasión, dedicación y los más altos estándares de
+            calidad.
+          </p>
+
+          {/* Línea decorativa simplificada */}
+          <div className="flex items-center justify-center mt-8">
+            <div className="w-12 h-1 bg-gradient-to-r from-transparent to-[#20317a] rounded-full"></div>
+            <div className="w-8 h-1 bg-[#20317a] rounded-full mx-2"></div>
+            <div className="w-12 h-1 bg-gradient-to-l from-transparent to-[#20317a] rounded-full"></div>
+          </div>
+        </div>
+
+        {/* Grid de tarjetas optimizado con tamaños uniformes */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {proyectosAMostrar.map((proyecto, index) => (
+            <div
+              key={proyecto.id}
+              className={`group transform transition-all duration-500 ease-out ${
+                visibleCards[index] ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+              }`}
+              style={{
+                transitionDelay: `${index * 40}ms`,
+              }}
+              onMouseEnter={() => handleMouseEnter(index)}
+              onMouseLeave={handleMouseLeave}
+            >
+              <Card
+                isPressable
+                className="relative h-[420px] cursor-pointer transition-all duration-300 ease-out hover:scale-[1.02] hover:shadow-xl hover:shadow-[#20317a]/15 bg-white border border-gray-200 flex flex-col"
+                onPress={() => handleProyectoClick(proyecto, index)}
+              >
+                {/* Imagen con tamaño fijo y uniforme */}
+                <div className="relative h-[240px] overflow-hidden rounded-t-xl flex-shrink-0">
+                  <Image
+                    removeWrapper
+                    alt={proyecto.nombre}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    src={proyecto.imagenPrincipal || "/placeholder.svg"}
+                    loading="lazy"
+                  />
+
+                  {/* Overlay simplificado */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-300"></div>
+
+                  {/* Badge de ubicación */}
+                  <div className="absolute top-3 left-3">
+                    <Chip
+                      size="sm"
+                      className="bg-white/95 text-[#20317a] font-semibold shadow-md text-xs"
+                      startContent={
+                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                          <path
+                            fillRule="evenodd"
+                            d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                      }
+                    >
+                      {proyecto.ubicacion}
+                    </Chip>
+                  </div>
+
+                  {/* Precio badge */}
+                  <div className="absolute top-3 right-3">
+                    <Chip
+                      size="sm"
+                      className="bg-gradient-to-r from-[#20317a] to-blue-600 text-white font-bold shadow-md text-xs"
+                    >
+                      {proyecto.precio}
+                    </Chip>
+                  </div>
+
+                  {/* Título sobre la imagen con altura fija */}
+                  <div className="absolute bottom-3 left-3 right-3">
+                    <h3 className="text-white font-bold text-lg leading-tight drop-shadow-lg line-clamp-2 min-h-[3.5rem] flex items-end">
+                      {proyecto.nombre}
+                    </h3>
+                  </div>
+                </div>
+
+                {/* Información adicional con altura fija */}
+                <div className="flex-1 p-5 flex flex-col justify-between">
+                  {/* Características principales */}
+                  <div className="flex items-center justify-between text-sm text-gray-600 mb-4">
+                    <div className="flex items-center space-x-1">
+                      <svg className="w-4 h-4 text-[#20317a]" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+                      </svg>
+                      <span className="font-medium">{proyecto.habitaciones} hab</span>
+                    </div>
+
+                    <div className="flex items-center space-x-1">
+                      <svg className="w-4 h-4 text-[#20317a]" fill="currentColor" viewBox="0 0 20 20">
+                        <path
+                          fillRule="evenodd"
+                          d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                      <span className="font-medium">{proyecto.banos} baños</span>
+                    </div>
+
+                    <div className="flex items-center space-x-1">
+                      <svg className="w-4 h-4 text-[#20317a]" fill="currentColor" viewBox="0 0 20 20">
+                        <path
+                          fillRule="evenodd"
+                          d="M4 4a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2H4zm3 5a1 1 0 011-1h4a1 1 0 110 2H8a1 1 0 01-1-1z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                      <span className="font-medium">{proyecto.area}</span>
+                    </div>
+                  </div>
+
+                  {/* Descripción con altura fija */}
+                  <div className="mb-4 flex-1">
+                    <p className="text-sm text-gray-600 line-clamp-2 leading-relaxed">
+                      {proyecto.descripcion || "Hermosa propiedad con excelentes acabados y ubicación privilegiada."}
+                    </p>
+                  </div>
+
+                  {/* Botón de acción optimizado */}
+                  <div className="mt-auto">
+                    <div
+                      className={`flex items-center justify-center w-full py-3 px-4 rounded-lg transition-all duration-300 ${
+                        hoveredCard === index
+                          ? "bg-gradient-to-r from-[#20317a] to-blue-600 text-white shadow-md"
+                          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                      }`}
+                    >
+                      <span className="font-semibold text-sm">Ver Detalles</span>
+                      <svg
+                        className={`w-4 h-4 ml-2 transition-transform duration-300 ${
+                          hoveredCard === index ? "translate-x-1" : ""
+                        }`}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            </div>
+          ))}
+        </div>
+
+        {/* Botón "VER TODOS" optimizado */}
+        <div className="mt-16 text-center">
+          <Button
+            onPress={() => navigate("/proyectos/all")}
+            className="group relative px-12 py-4 text-lg font-bold bg-gradient-to-r from-[#20317a] to-blue-600 text-white rounded-2xl shadow-lg hover:shadow-xl hover:shadow-[#20317a]/20 transition-all duration-300 hover:scale-105"
+          >
+            {/* Contenido del botón */}
+            <div className="relative flex items-center space-x-3">
+              <span>VER TODOS LOS PROYECTOS</span>
+              <svg
+                className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </div>
+          </Button>
+        </div>
       </div>
     </section>
-  );
+  )
 }
