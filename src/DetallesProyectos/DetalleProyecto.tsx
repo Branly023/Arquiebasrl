@@ -95,7 +95,7 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
     return () => clearTimeout(timer)
   }, [])
 
-  // Precargar TODAS las imágenes, no solo las primeras 4
+  // Precargar solo imagen principal y primeras 4 imágenes
   useEffect(() => {
     if (imagenesInteriores && imagenesInteriores.length > 0) {
       // Precargar imagen principal primero
@@ -106,15 +106,16 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
         mainImg.src = imagenPrincipal
       }
 
-      // Precargar todas las imágenes interiores con un pequeño delay entre cada una
-      imagenesInteriores.forEach((url, index) => {
+      // Precargar solo las primeras 4 imágenes interiores
+      const initialImages = imagenesInteriores.slice(0, 7)
+      initialImages.forEach((url, index) => {
         if (url) {
           setTimeout(() => {
             const img = new window.Image()
             img.onload = () => handleImageLoad(url)
             img.onerror = () => handleImageLoad(url)
             img.src = url
-          }, index * 100) // Delay escalonado para evitar sobrecarga
+          }, index * 50)
         }
       })
     }
@@ -196,13 +197,60 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
     document.body.style.overflow = "unset"
   }, [])
 
+  const getIcon = useCallback((amenidad: string) => {
+    const iconMap: Record<string, JSX.Element> = {
+      WiFi: <Wifi className="w-4 h-4" />,
+      "Cocina gourmet": <Utensils className="w-4 h-4" />,
+      "Jardín tropical": <TreePine className="w-4 h-4" />,
+    }
+    return iconMap[amenidad] || null
+  }, [])
+
+  // Hook para precarga inteligente en lightbox
+  const preloadLightboxImage = useCallback(
+    (index: number) => {
+      const imageUrl = allImages[index]
+      if (imageUrl && !loadedImages.has(imageUrl)) {
+        const img = new window.Image()
+        img.onload = () => handleImageLoad(imageUrl)
+        img.onerror = () => handleImageLoad(imageUrl)
+        img.src = imageUrl
+      }
+    },
+    [allImages, loadedImages, handleImageLoad],
+  )
+
+  // Precargar imágenes adyacentes en lightbox
+  useEffect(() => {
+    if (isLightboxOpen) {
+      // Precargar imagen actual
+      preloadLightboxImage(lightboxIndex)
+      // Precargar imagen siguiente
+      if (lightboxIndex + 1 < allImages.length) {
+        preloadLightboxImage(lightboxIndex + 1)
+      }
+      // Precargar imagen anterior
+      if (lightboxIndex - 1 >= 0) {
+        preloadLightboxImage(lightboxIndex - 1)
+      }
+    }
+  }, [isLightboxOpen, lightboxIndex, preloadLightboxImage, allImages.length])
+
   const nextLightboxImage = useCallback(() => {
-    setLightboxIndex((prev) => (prev + 1) % allImages.length)
-  }, [allImages.length])
+    const nextIndex = (lightboxIndex + 1) % allImages.length
+    setLightboxIndex(nextIndex)
+    // Precargar la siguiente imagen
+    const preloadIndex = (nextIndex + 1) % allImages.length
+    preloadLightboxImage(preloadIndex)
+  }, [lightboxIndex, allImages.length, preloadLightboxImage])
 
   const prevLightboxImage = useCallback(() => {
-    setLightboxIndex((prev) => (prev - 1 + allImages.length) % allImages.length)
-  }, [allImages.length])
+    const prevIndex = (lightboxIndex - 1 + allImages.length) % allImages.length
+    setLightboxIndex(prevIndex)
+    // Precargar la imagen anterior
+    const preloadIndex = (prevIndex - 1 + allImages.length) % allImages.length
+    preloadLightboxImage(preloadIndex)
+  }, [lightboxIndex, allImages.length, preloadLightboxImage])
 
   // Manejar teclas del teclado para el lightbox
   useEffect(() => {
@@ -221,16 +269,6 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
     return () => window.removeEventListener("keydown", handleKeyPress)
   }, [isLightboxOpen, prevLightboxImage, nextLightboxImage, closeLightbox])
 
-  const getIcon = useCallback((amenidad: string) => {
-    const iconMap: Record<string, JSX.Element> = {
-      WiFi: <Wifi className="w-4 h-4" />,
-      "Cocina gourmet": <Utensils className="w-4 h-4" />,
-      "Jardín tropical": <TreePine className="w-4 h-4" />,
-    }
-    return iconMap[amenidad] || null
-  }, [])
-
-  // Memoizar las imágenes actuales para evitar re-renders
   const currentImages = useMemo(() => getCurrentImages(), [getCurrentImages])
 
   return (
@@ -625,14 +663,23 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
                 {lightboxIndex + 1} / {allImages.length}
               </div>
 
-              {/* Imagen principal con tamaño controlado */}
+              {/* Imagen principal con loading optimizado */}
               <div className="relative w-full h-full flex items-center justify-center p-8">
-                <img
-                  src={allImages[lightboxIndex] || "/placeholder.svg"}
-                  alt={`Imagen ${lightboxIndex + 1}`}
-                  className="max-w-[90vw] max-h-[80vh] w-auto h-auto object-contain rounded-lg shadow-2xl"
-                  style={{ maxWidth: "90vw", maxHeight: "80vh" }}
-                />
+                {loadedImages.has(allImages[lightboxIndex]) ? (
+                  <img
+                    src={allImages[lightboxIndex] || "/placeholder.svg"}
+                    alt={`Imagen ${lightboxIndex + 1}`}
+                    className="max-w-[90vw] max-h-[80vh] w-auto h-auto object-contain rounded-lg shadow-2xl transition-opacity duration-300"
+                    style={{ maxWidth: "90vw", maxHeight: "80vh" }}
+                  />
+                ) : (
+                  <div className="flex items-center justify-center w-96 h-64 bg-gray-800 rounded-lg">
+                    <div className="text-white text-center">
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white mx-auto mb-2"></div>
+                      <p className="text-sm">Cargando imagen...</p>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Botones de navegación */}
@@ -654,25 +701,46 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
                 <ChevronRight className="w-6 h-6" />
               </Button>
 
-              {/* Miniaturas optimizadas */}
+              {/* Miniaturas virtualizadas - solo mostrar las cercanas */}
               <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 max-w-[90vw] overflow-x-auto px-4 scrollbar-hide">
-                {allImages.map((img, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setLightboxIndex(index)}
-                    className={`flex-shrink-0 w-16 h-12 rounded-lg overflow-hidden border-2 transition-all duration-300 ${
-                      index === lightboxIndex
-                        ? "border-white scale-110"
-                        : "border-white/30 hover:border-white/60 opacity-70 hover:opacity-100"
-                    }`}
-                  >
-                    <img
-                      src={img || "/placeholder.svg"}
-                      alt={`Miniatura ${index + 1}`}
-                      className="w-full h-full object-cover"
-                    />
-                  </button>
-                ))}
+                {allImages.map((img, index) => {
+                  // Solo renderizar miniaturas cercanas al índice actual para mejor rendimiento
+                  const distance = Math.abs(index - lightboxIndex)
+                  const shouldRender = distance <= 3 || allImages.length <= 8
+
+                  if (!shouldRender) {
+                    return (
+                      <div
+                        key={index}
+                        className="flex-shrink-0 w-16 h-12 rounded-lg bg-gray-700 border border-white/30"
+                      />
+                    )
+                  }
+
+                  return (
+                    <button
+                      key={index}
+                      onClick={() => setLightboxIndex(index)}
+                      className={`flex-shrink-0 w-16 h-12 rounded-lg overflow-hidden border-2 transition-all duration-300 ${
+                        index === lightboxIndex
+                          ? "border-white scale-110"
+                          : "border-white/30 hover:border-white/60 opacity-70 hover:opacity-100"
+                      }`}
+                    >
+                      {loadedImages.has(img) ? (
+                        <img
+                          src={img || "/placeholder.svg"}
+                          alt={`Miniatura ${index + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-gray-700 flex items-center justify-center">
+                          <div className="w-4 h-4 border border-white/50 border-t-transparent rounded-full animate-spin"></div>
+                        </div>
+                      )}
+                    </button>
+                  )
+                })}
               </div>
             </ModalBody>
           </ModalContent>
@@ -683,4 +751,5 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
 }
 
 export default ProyectoConCarrusel
+
 

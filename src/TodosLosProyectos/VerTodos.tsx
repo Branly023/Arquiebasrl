@@ -66,7 +66,7 @@ const ProyectosConFiltros: React.FC = () => {
   const formatearPrecio = (precio: number): string => {
     return new Intl.NumberFormat("es-DO", {
       style: "currency",
-      currency: "DOP",
+      currency: "USD",
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(precio)
@@ -539,4 +539,6 @@ const ProyectosConFiltros: React.FC = () => {
 }
 
 export default ProyectosConFiltros
+
+
 
