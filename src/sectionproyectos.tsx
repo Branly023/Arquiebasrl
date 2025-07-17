@@ -1,6 +1,6 @@
 "use client"
 
-import { Button, Card, Image, Chip } from "@heroui/react"
+import { Button, Card, Chip } from "@heroui/react"
 import { useEffect, useState, useCallback, useMemo } from "react"
 import { useNavigate } from "react-router-dom"
 import { proyectosData } from "./data/ProyectosData"
@@ -9,7 +9,7 @@ import { proyectosData } from "./data/ProyectosData"
 interface CaracteristicasVilla {
   nombre: string
   ubicacion: string
-  precio: string
+  precio: string | number
   habitaciones: number
   banos: number
   garaje: number
@@ -27,30 +27,45 @@ interface ProyectoConCarruselProps {
 
 export default function ProyectosSection() {
   const navigate = useNavigate()
+  const [isLoaded, setIsLoaded] = useState(false)
   const [visibleCards, setVisibleCards] = useState<boolean[]>([])
   const [hoveredCard, setHoveredCard] = useState<number | null>(null)
 
   // Memoizar los proyectos a mostrar
   const proyectosAMostrar = useMemo(() => proyectosData.slice(0, 12), [])
 
-  // Optimizar la animación escalonada
+  // Inicializar el componente correctamente
   useEffect(() => {
-    // Usar requestAnimationFrame para mejor rendimiento
-    const animateCards = () => {
-      proyectosAMostrar.forEach((_, index) => {
-        setTimeout(() => {
-          setVisibleCards((prev) => {
-            const newState = [...prev]
-            newState[index] = true
-            return newState
-          })
-        }, index * 50) // Reducido para animación más rápida
-      })
-    }
+    // Asegurar que el componente se monte correctamente
+    const timer = setTimeout(() => {
+      setIsLoaded(true)
+      setVisibleCards(Array(proyectosAMostrar.length).fill(false))
+    }, 100)
 
-    const timer = setTimeout(animateCards, 200)
     return () => clearTimeout(timer)
-  }, [proyectosAMostrar])
+  }, [proyectosAMostrar.length])
+
+  // Animación escalonada después de que el componente esté cargado
+  useEffect(() => {
+    if (!isLoaded || visibleCards.length === 0) return
+
+    const timers: NodeJS.Timeout[] = []
+
+    proyectosAMostrar.forEach((_, index) => {
+      const timer = setTimeout(() => {
+        setVisibleCards((prev) => {
+          const newState = [...prev]
+          newState[index] = true
+          return newState
+        })
+      }, index * 50)
+      timers.push(timer)
+    })
+
+    return () => {
+      timers.forEach((timer) => clearTimeout(timer))
+    }
+  }, [isLoaded, proyectosAMostrar])
 
   // Función optimizada para manejar la navegación
   const handleProyectoClick = useCallback(
@@ -85,17 +100,46 @@ export default function ProyectosSection() {
     setHoveredCard(null)
   }, [])
 
+  // Mostrar un estado de carga mínimo si no está listo
+  if (!isLoaded) {
+    return (
+      <section id="proyectos" className="relative px-6 pt-20 pb-20 bg-gradient-to-br from-gray-50 to-blue-50/30">
+        <div className="relative max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-[#20317a] to-blue-600 rounded-2xl mb-6 shadow-lg">
+              <svg className="w-8 h-8 text-white animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                />
+              </svg>
+            </div>
+            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+              Nuestros{" "}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#20317a] to-blue-600">
+                Proyectos
+              </span>
+            </h2>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">Cargando nuestros proyectos...</p>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
   return (
     <section
       id="proyectos"
       className="relative px-6 pt-20 pb-20 bg-gradient-to-br from-gray-50 to-blue-50/30 overflow-hidden"
     >
-      {/* Elementos decorativos simplificados */}
+      {/* Elementos decorativos */}
       <div className="hidden lg:block absolute top-0 left-0 w-64 h-64 bg-[#20317a]/3 rounded-full blur-2xl -translate-x-32 -translate-y-32"></div>
       <div className="hidden lg:block absolute bottom-0 right-0 w-64 h-64 bg-blue-400/3 rounded-full blur-2xl translate-x-32 translate-y-32"></div>
 
       <div className="relative max-w-7xl mx-auto">
-        {/* Encabezado optimizado */}
+        {/* Encabezado */}
         <div className="text-center mb-16">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-[#20317a] to-blue-600 rounded-2xl mb-6 shadow-lg">
             <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -107,18 +151,15 @@ export default function ProyectosSection() {
               />
             </svg>
           </div>
-
           <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
             Nuestros{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#20317a] to-blue-600">Proyectos</span>
           </h2>
-
           <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
             Descubre las villas y residencias que hemos construido con pasión, dedicación y los más altos estándares de
             calidad.
           </p>
-
-          {/* Línea decorativa simplificada */}
+          {/* Línea decorativa */}
           <div className="flex items-center justify-center mt-8">
             <div className="w-12 h-1 bg-gradient-to-r from-transparent to-[#20317a] rounded-full"></div>
             <div className="w-8 h-1 bg-[#20317a] rounded-full mx-2"></div>
@@ -126,11 +167,11 @@ export default function ProyectosSection() {
           </div>
         </div>
 
-        {/* Grid de tarjetas optimizado con tamaños uniformes */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {/* Grid de tarjetas */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 min-h-[400px]">
           {proyectosAMostrar.map((proyecto, index) => (
             <div
-              key={proyecto.id}
+              key={`proyecto-${proyecto.id}-${index}`}
               className={`group transform transition-all duration-500 ease-out ${
                 visibleCards[index] ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
               }`}
@@ -142,27 +183,29 @@ export default function ProyectosSection() {
             >
               <Card
                 isPressable
-                className="relative h-[420px] cursor-pointer transition-all duration-300 ease-out hover:scale-[1.02] hover:shadow-xl hover:shadow-[#20317a]/15 bg-white border border-gray-200 flex flex-col"
+                className="relative h-[420px] cursor-pointer transition-all duration-300 ease-out hover:scale-[1.02] hover:shadow-xl hover:shadow-[#20317a]/15 bg-white border border-gray-200 flex flex-col overflow-hidden"
                 onPress={() => handleProyectoClick(proyecto, index)}
               >
-                {/* Imagen con tamaño fijo y uniforme */}
-                <div className="relative h-[240px] overflow-hidden rounded-t-xl flex-shrink-0">
-                  <Image
-                    removeWrapper
+                {/* Imagen con tamaño fijo */}
+                <div className="relative h-[240px] overflow-hidden flex-shrink-0">
+                  <img
                     alt={proyecto.nombre}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    src={proyecto.imagenPrincipal || "/placeholder.svg"}
+                    src={proyecto.imagenPrincipal || "/placeholder.svg?height=240&width=400"}
                     loading="lazy"
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement
+                      target.src = "/placeholder.svg?height=240&width=400"
+                    }}
                   />
-
-                  {/* Overlay simplificado */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-300"></div>
+                  {/* Overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
 
                   {/* Badge de ubicación */}
-                  <div className="absolute top-3 left-3">
+                  <div className="absolute top-3 left-3 z-10">
                     <Chip
                       size="sm"
-                      className="bg-white/95 text-[#20317a] font-semibold shadow-md text-xs"
+                      className="bg-white/95 text-[#20317a] font-semibold shadow-md text-xs backdrop-blur-sm"
                       startContent={
                         <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                           <path
@@ -177,25 +220,15 @@ export default function ProyectosSection() {
                     </Chip>
                   </div>
 
-                  {/* Precio badge */}
-                  <div className="absolute top-3 right-3">
-                    <Chip
-                      size="sm"
-                      className="bg-gradient-to-r from-[#20317a] to-blue-600 text-white font-bold shadow-md text-xs"
-                    >
-                      {proyecto.precio}
-                    </Chip>
-                  </div>
-
-                  {/* Título sobre la imagen con altura fija */}
-                  <div className="absolute bottom-3 left-3 right-3">
-                    <h3 className="text-white font-bold text-lg leading-tight drop-shadow-lg line-clamp-2 min-h-[3.5rem] flex items-end">
+                  {/* Título sobre la imagen */}
+                  <div className="absolute bottom-3 left-3 right-3 z-10">
+                    <h3 className="text-white font-bold text-lg leading-tight drop-shadow-lg text-center line-clamp-2">
                       {proyecto.nombre}
                     </h3>
                   </div>
                 </div>
 
-                {/* Información adicional con altura fija */}
+                {/* Contenido de la card */}
                 <div className="flex-1 p-5 flex flex-col justify-between">
                   {/* Características principales */}
                   <div className="flex items-center justify-between text-sm text-gray-600 mb-4">
@@ -205,7 +238,6 @@ export default function ProyectosSection() {
                       </svg>
                       <span className="font-medium">{proyecto.habitaciones} hab</span>
                     </div>
-
                     <div className="flex items-center space-x-1">
                       <svg className="w-4 h-4 text-[#20317a]" fill="currentColor" viewBox="0 0 20 20">
                         <path
@@ -216,7 +248,6 @@ export default function ProyectosSection() {
                       </svg>
                       <span className="font-medium">{proyecto.banos} baños</span>
                     </div>
-
                     <div className="flex items-center space-x-1">
                       <svg className="w-4 h-4 text-[#20317a]" fill="currentColor" viewBox="0 0 20 20">
                         <path
@@ -229,14 +260,14 @@ export default function ProyectosSection() {
                     </div>
                   </div>
 
-                  {/* Descripción con altura fija */}
+                  {/* Descripción */}
                   <div className="mb-4 flex-1">
                     <p className="text-sm text-gray-600 line-clamp-2 leading-relaxed">
                       {proyecto.descripcion || "Hermosa propiedad con excelentes acabados y ubicación privilegiada."}
                     </p>
                   </div>
 
-                  {/* Botón de acción optimizado */}
+                  {/* Botón de acción */}
                   <div className="mt-auto">
                     <div
                       className={`flex items-center justify-center w-full py-3 px-4 rounded-lg transition-all duration-300 ${
@@ -264,13 +295,12 @@ export default function ProyectosSection() {
           ))}
         </div>
 
-        {/* Botón "VER TODOS" optimizado */}
+        {/* Botón "VER TODOS" */}
         <div className="mt-16 text-center">
           <Button
             onPress={() => navigate("/proyectos/all")}
             className="group relative px-12 py-4 text-lg font-bold bg-gradient-to-r from-[#20317a] to-blue-600 text-white rounded-2xl shadow-lg hover:shadow-xl hover:shadow-[#20317a]/20 transition-all duration-300 hover:scale-105"
           >
-            {/* Contenido del botón */}
             <div className="relative flex items-center space-x-3">
               <span>VER TODOS LOS PROYECTOS</span>
               <svg
@@ -288,3 +318,4 @@ export default function ProyectosSection() {
     </section>
   )
 }
+

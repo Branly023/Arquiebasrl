@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback, type ReactNode } from "react"
 
 import { Button, Card } from "@heroui/react"
 import { Image } from "@heroui/image"
-import { Building2, PenTool, ArrowRight, Sparkles, CheckCircle, Award, Zap } from "lucide-react"
+import { Building2, PenTool, ArrowRight, Sparkles, CheckCircle, Award, Zap, Home } from "lucide-react"
 
 interface Servicio {
   title: string
@@ -29,25 +29,36 @@ function ServiciosSection() {
   const servicios: Servicio[] = [
     {
       title: "Construcciones",
-      subtitle: "Proyectos llave en mano",
-      description: "Construcción integral de villas y residencias de lujo con los más altos estándares de calidad.",
-      img: "/LlaveEnMano.png",
+      subtitle: "",
+      description: "",
+      img: "/Disenio.jpeg",
       icon: <Building2 className="w-6 h-6" />,
-      features: ["Construcción completa", "Materiales premium", "Garantía extendida"],
+      features: ["Proyectos llave en mano", "Materiales premium"],
       color: "from-blue-600 to-indigo-700",
       whatsappMessage:
         "Hola, estoy interesado en sus servicios de construcción llave en mano. ¿Podrían brindarme más información?",
     },
     {
       title: "Diseño Arquitectónico",
-      subtitle: "Espacios personalizados",
+      subtitle: "",
       description: "Diseños únicos y funcionales que reflejan tu estilo de vida y maximizan cada espacio.",
-      img: "/DisenioArquitectonico.png",
+      img: "/constr.jpeg",
       icon: <PenTool className="w-6 h-6" />,
-      features: ["Diseño personalizado", "Planos 3D", "Optimización espacial"],
+      features: ["Diseño personalizado", "Planos 3D"],
       color: "from-purple-600 to-pink-700",
       whatsappMessage:
         "Hola, me interesa conocer más sobre sus servicios de diseño arquitectónico. ¿Podrían contactarme?",
+    },
+    {
+      title: "Interiorismo",
+      subtitle: "",
+      description: "",
+      img: "/Interiorismo.jpeg",
+      icon: <Home className="w-6 h-6" />,
+      features: [],
+      color: "from-emerald-600 to-teal-700",
+      whatsappMessage:
+        "Hola, me interesa conocer más sobre sus servicios de interiorismo. ¿Podrían contactarme?",
     },
   ]
 
@@ -123,72 +134,46 @@ function ServiciosSection() {
         </div>
 
         {/* ---------- Grid de servicios ---------- */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
           {servicios.map((servicio, idx) => (
             <div key={idx} onMouseEnter={() => handleMouseEnter(idx)} onMouseLeave={handleMouseLeave} className="group">
               <Card className="h-[500px] relative overflow-hidden bg-white/95 backdrop-blur-xl border border-white/50 hover:shadow-2xl hover:shadow-black/10 transition-all duration-500 hover:scale-[1.02] rounded-3xl">
-                {/* Imagen de fondo */}
+                {/* Imagen de fondo con opacidad */}
                 <div className="absolute inset-0 z-0">
-                  <Image
-                    removeWrapper
+                  <img
                     alt={servicio.title}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                     src={servicio.img || "/placeholder.svg"}
                     loading="lazy"
                   />
-                  {/* Overlay mejorado para móviles */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/50 to-black/30 md:from-black/80 md:via-black/40 md:to-black/20" />
+                  {/* Overlay azul oscuro para opacar la imagen y resaltar el texto */}
+                  <div className="absolute inset-0 bg-[#20317a]/60" />
                 </div>
 
-                {/* Contenido */}
-                <div className="relative z-10 h-full flex flex-col justify-between p-6">
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <div className={`p-3 bg-gradient-to-r ${servicio.color} rounded-2xl shadow-lg`}>
-                        <div className="text-white">{servicio.icon}</div>
-                      </div>
+                {/* Contenido centrado sobre la imagen */}
+                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-6">
+                  <div className="flex flex-col items-center">
+                    <div className={`p-3 bg-gradient-to-r ${servicio.color} rounded-2xl shadow-lg mb-4`}>
+                      <div className="text-white">{servicio.icon}</div>
                     </div>
-
-                    <div className="space-y-2 mb-4">
-                      <p className="text-white/90 text-sm font-semibold uppercase tracking-wider">
-                        {servicio.subtitle}
-                      </p>
-                      <h3 className="text-white text-2xl font-bold leading-tight">{servicio.title}</h3>
-                    </div>
-
-                    <p className="text-white/95 text-sm leading-relaxed mb-6 font-medium">{servicio.description}</p>
+                    <h3 className="text-3xl font-bold leading-tight text-white text-center drop-shadow-lg mb-4 transition-colors duration-300 group-hover:text-blue-300">
+                      {servicio.title}
+                    </h3>
                   </div>
-
-                  {/* Features */}
-                  <div className="space-y-4">
+                  <div className="space-y-4 w-full">
                     <div className="space-y-2">
                       {servicio.features.map((feature, featureIdx) => (
-                        <div key={featureIdx} className="flex items-center gap-2">
+                        <div key={featureIdx} className="flex items-center gap-2 justify-center">
                           <CheckCircle className="w-4 h-4 text-green-400 flex-shrink-0" />
-                          <span className="text-white/95 text-sm font-medium">{feature}</span>
+                          <span className="text-white text-lg font-medium drop-shadow-lg transition-colors duration-300 group-hover:text-blue-300">{feature}</span>
                         </div>
                       ))}
                     </div>
-
-                    {/* Botón de acción */}
-                    <Button
-                      className={`group/btn w-full font-bold py-3 rounded-2xl transition-all duration-300 ${
-                        hoveredCard === idx
-                          ? `bg-gradient-to-r ${servicio.color} text-white shadow-xl hover:shadow-2xl scale-105`
-                          : "bg-white/25 backdrop-blur-sm text-white border border-white/40 hover:bg-white/35"
-                      }`}
-                      endContent={
-                        <ArrowRight
-                          className={`w-4 h-4 transition-transform duration-300 ${
-                            hoveredCard === idx ? "translate-x-1" : ""
-                          }`}
-                        />
-                      }
-                      onPress={() => handleWhatsAppClick(servicio.whatsappMessage)}
-                    >
-                      Conocer Más
-                    </Button>
                   </div>
+                  <div
+                    onClick={() => handleWhatsAppClick(servicio.whatsappMessage)}
+                    style={{ position: 'absolute', inset: 0, cursor: 'pointer' }}
+                  />
                 </div>
 
                 {/* Efecto de brillo */}
@@ -198,28 +183,6 @@ function ServiciosSection() {
               </Card>
             </div>
           ))}
-        </div>
-
-        {/* ---------- Sección CTA ---------- */}
-        <div className="text-center mt-16">
-          <div className="bg-white/80 backdrop-blur-xl border border-white/50 rounded-3xl p-8 shadow-2xl max-w-2xl mx-auto">
-            <div className="flex items-center justify-center gap-3 mb-4">
-              <Award className="w-8 h-8 text-[#20317a]" />
-              <h3 className="text-2xl font-bold text-gray-900">¿Listo para comenzar?</h3>
-            </div>
-            <p className="text-gray-600 mb-6 leading-relaxed">
-              Contáctanos hoy y obtén una cotización personalizada para tu proyecto de construcción o diseño
-              arquitectónico.
-            </p>
-            <Button
-              className="bg-gradient-to-r from-[#20317a] via-blue-600 to-indigo-600 text-white font-bold px-8 py-4 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105"
-              size="lg"
-              startContent={<Zap className="w-5 h-5" />}
-              onPress={handleCotizacionClick}
-            >
-              Solicitar Cotización
-            </Button>
-          </div>
         </div>
       </div>
     </section>

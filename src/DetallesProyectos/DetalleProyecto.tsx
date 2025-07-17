@@ -36,6 +36,7 @@ interface CaracteristicasVilla {
   area: string
   amenidades: string[]
   descripcion: string
+  estado?: string
 }
 
 interface ProyectoConCarruselProps {
@@ -63,15 +64,15 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
   // Función optimizada para formatear precio
   const formatearPrecio = useCallback((precio: string | number): string => {
     if (typeof precio === "string") {
-      if (precio.includes("RD$")) return precio
+      if (precio.includes("US$")) return precio
       const numericPrice = Number.parseFloat(precio.replace(/[^\d.-]/g, ""))
       if (!isNaN(numericPrice)) {
-        return `RD$ ${numericPrice.toLocaleString("es-DO")}`
+        return `US$ ${numericPrice.toLocaleString("en-US")}`
       }
       return precio
     }
     if (typeof precio === "number") {
-      return `RD$ ${precio.toLocaleString("es-DO")}`
+      return `US$ ${precio.toLocaleString("en-US")}`
     }
     return "Precio no disponible"
   }, [])
@@ -108,7 +109,7 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
 
       // Precargar solo las primeras 4 imágenes interiores
       const initialImages = imagenesInteriores.slice(0, 7)
-      initialImages.forEach((url, index) => {
+      initialImages.forEach((url: string, index: number) => {
         if (url) {
           setTimeout(() => {
             const img = new window.Image()
@@ -127,7 +128,7 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
     const end = start + itemsPerPage
     const currentPageImages = imagenesInteriores?.slice(start, end) || []
 
-    currentPageImages.forEach((url) => {
+    currentPageImages.forEach((url: string) => {
       if (url && !loadedImages.has(url)) {
         const img = new window.Image()
         img.onload = () => handleImageLoad(url)
@@ -394,7 +395,7 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
-                    {currentImages.map((imagen, index) => {
+                    {currentImages.map((imagen: string, index: number) => {
                       const globalIndex = currentIndex * itemsPerPage + index + 1
                       const isImageLoaded = loadedImages.has(imagen)
 
@@ -470,6 +471,18 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
                             </div>
                             <span className="text-sm sm:text-base font-medium">{caracteristicas?.ubicacion}</span>
                           </div>
+                          {caracteristicas?.estado && (
+                            <div
+                              className={`inline-block px-3 py-1 mb-2 rounded-full text-xs font-semibold border 
+                                ${caracteristicas.estado === 'Disponible' ? 'bg-green-100 text-green-800 border-green-200' : ''}
+                                ${caracteristicas.estado === 'En construcción' ? 'bg-yellow-100 text-yellow-800 border-yellow-200' : ''}
+                                ${caracteristicas.estado === 'Vendido' ? 'bg-red-100 text-red-800 border-red-200 line-through' : ''}
+                              `}
+                              title={caracteristicas.estado}
+                            >
+                              {caracteristicas.estado}
+                            </div>
+                          )}
                         </div>
                         <div className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl shadow-lg">
                           <span className="text-2xl sm:text-3xl font-bold text-white">
@@ -575,7 +588,7 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
                           Amenidades
                         </h3>
                         <div className="flex flex-wrap gap-3">
-                          {caracteristicas?.amenidades?.map((amenidad, index) => (
+                          {caracteristicas?.amenidades?.map((amenidad: string, index: number) => (
                             <Chip
                               key={index}
                               className="bg-[#20317a]/10 border border-[#20317a]/20 text-[#20317a] font-semibold hover:bg-[#20317a] hover:text-white transition-colors duration-300"
@@ -603,7 +616,7 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
                           startContent={<MessageCircle className="w-5 h-5" />}
                           onPress={() =>
                             window.open(
-                              "https://wa.me/1234567890?text=Hola, estoy interesado en la propiedad " +
+                              "https://wa.me/8299627481?text=Hola, estoy interesado en la propiedad " +
                                 caracteristicas?.nombre,
                               "_blank",
                             )

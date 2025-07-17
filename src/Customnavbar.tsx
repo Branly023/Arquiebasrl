@@ -37,7 +37,6 @@ const navItems = [
   { id: "", label: "Inicio" },
   { id: "nosotros", label: "Nosotros" },
   { id: "servicios", label: "Servicios" },
-  { id: "testimonios", label: "Testimonios" },
 ]
 
 const servicioOptions = [
@@ -116,7 +115,7 @@ const CustomNavbar = ({ children }: { children: React.ReactNode }) => {
 
         <NavbarContent className="hidden sm:flex gap-6" justify="end">
           {navItems.map((item) =>
-            item.id !== "servicios" ? (
+            item.id !== "servicios" && item.id !== "testimonios" ? (
               <NavbarItem key={item.id} isActive={activeItem === item.id}>
                 <Link
                   href={`#${item.id}`}
@@ -127,7 +126,7 @@ const CustomNavbar = ({ children }: { children: React.ReactNode }) => {
                   {item.label}
                 </Link>
               </NavbarItem>
-            ) : (
+            ) : item.id === "servicios" ? (
               <NavbarItem key="servicios">
                 <Dropdown>
                   <DropdownTrigger>
@@ -154,7 +153,7 @@ const CustomNavbar = ({ children }: { children: React.ReactNode }) => {
                   </DropdownMenu>
                 </Dropdown>
               </NavbarItem>
-            ),
+            ) : null
           )}
         </NavbarContent>
 
@@ -163,7 +162,7 @@ const CustomNavbar = ({ children }: { children: React.ReactNode }) => {
         </NavbarContent>
 
         <NavbarMenu className="bg-white text-black sm:hidden">
-          {navItems.map((item) => (
+          {navItems.filter(item => item.id !== "testimonios").map((item) => (
             <NavbarMenuItem key={item.id}>
               <button
                 className="block px-4 py-2 w-full text-lg font-extrabold hover:text-[#20317a] transition-colors text-left"
@@ -202,7 +201,7 @@ const CustomNavbar = ({ children }: { children: React.ReactNode }) => {
               </div>
               <div className="flex items-center gap-2">
                 <MapPin className="w-4 h-4" />
-                <p>Av. Los Proceres #45, Sto. Dgo.</p>
+                <p>C/ Paseo Tobago #4 Playa Nueva Romana</p>
               </div>
             </div>
           </div>
