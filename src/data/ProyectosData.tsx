@@ -47,14 +47,14 @@ export const proyectosData: Proyecto[] = [
   {
     "id": 2,
     "nombre": "Villa Espada",
-    "tipo": "Villa de lujo",
-    "estado": "Vendida",
-    "ubicacion": "La Romana, República Dominicana",
-    "precio": 1225 + 'm²',
+    "tipo": "Villa de lujo, Encargo",
+    "estado": "Construida",
+    "ubicacion": "Playa Nueva Romana, República Dominicana",
+    "precio": 1225,
     "habitaciones": 6,
     "banos": 7.5,
     "garaje": 3,
-    "area": "850 m²",
+    "area": "645 m² costo metro ",
     "amenidades": ["Piscina privada", "Jardín tropical", "WiFi", "Aire acondicionado", "Cocina gourmet", "Terraza panorámica", "Seguridad 24/7", "Cancha de tenis", "Cocina fria","Cocina caliente","Marquesina 4","Area BBQ","Terraza"],
     "descripcion": "Majestuosa villa rodeada de exuberante vegetación tropical. Diseño arquitectónico único que combina lujo y naturaleza, ofreciendo privacidad total y vistas espectaculares.",
     "imagenPrincipal": "/proyectos/grupo-de-2-objetos-4.webp",
@@ -95,7 +95,7 @@ export const proyectosData: Proyecto[] = [
       "/proyectos4/marina-azul-2.avif",
       "/proyectos4/marina-azul-3.avif",
       "/proyectos4/marina-azul-4.avif",
-      "/proyectos4/marina-azul-5.avif"
+      "/proyectos4/marina-azul-7.avif"
     ]
   },
   {

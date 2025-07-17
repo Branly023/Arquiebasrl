@@ -33,18 +33,18 @@ function ServiciosSection() {
       description: "",
       img: "/Disenio.jpeg",
       icon: <Building2 className="w-6 h-6" />,
-      features: ["Proyectos llave en mano", "Materiales premium"],
+      features: [],
       color: "from-blue-600 to-indigo-700",
       whatsappMessage:
         "Hola, estoy interesado en sus servicios de construcción llave en mano. ¿Podrían brindarme más información?",
     },
     {
-      title: "Diseño Arquitectónico",
+      title: "Diseños",
       subtitle: "",
-      description: "Diseños únicos y funcionales que reflejan tu estilo de vida y maximizan cada espacio.",
+      description: "",
       img: "/constr.jpeg",
       icon: <PenTool className="w-6 h-6" />,
-      features: ["Diseño personalizado", "Planos 3D"],
+      features: [],
       color: "from-purple-600 to-pink-700",
       whatsappMessage:
         "Hola, me interesa conocer más sobre sus servicios de diseño arquitectónico. ¿Podrían contactarme?",
@@ -71,14 +71,14 @@ function ServiciosSection() {
   }, [])
 
   const handleWhatsAppClick = useCallback((message: string) => {
-    const phoneNumber = "1234567890" // Reemplaza con tu número de WhatsApp
+    const phoneNumber = "8299627481" // Reemplaza con tu número de WhatsApp
     const encodedMessage = encodeURIComponent(message)
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`
     window.open(whatsappUrl, "_blank")
   }, [])
 
   const handleCotizacionClick = useCallback(() => {
-    const phoneNumber = "1234567890" // Reemplaza con tu número de WhatsApp
+    const phoneNumber = "8299627481" // Reemplaza con tu número de WhatsApp
     const message =
       "Hola, me gustaría solicitar una cotización para mi proyecto de construcción o diseño. ¿Podrían contactarme?"
     const encodedMessage = encodeURIComponent(message)

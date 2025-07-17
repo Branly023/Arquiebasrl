@@ -28,6 +28,8 @@ import { useLocation, useParams } from "react-router-dom"
 
 interface CaracteristicasVilla {
   nombre: string
+  tipo?: string
+  estado?: string
   ubicacion: string
   precio: string | number
   habitaciones: number
@@ -36,7 +38,6 @@ interface CaracteristicasVilla {
   area: string
   amenidades: string[]
   descripcion: string
-  estado?: string
 }
 
 interface ProyectoConCarruselProps {
@@ -465,24 +466,33 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
                           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">
                             {caracteristicas?.nombre}
                           </h1>
+                          {/* Mostrar tipo y estado del proyecto */}
+                          <div className="flex flex-wrap items-center gap-2 mb-2">
+                            {caracteristicas?.tipo && (
+                              <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 border border-blue-200">
+                                {caracteristicas.tipo}
+                              </span>
+                            )}
+                            {caracteristicas?.estado && (
+                              <span
+                                className={`inline-block px-3 py-1 rounded-full text-xs font-semibold border
+                                  ${caracteristicas.estado === 'Vendida' ? 'bg-red-100 text-red-700 border-red-200' : ''}
+                                  ${caracteristicas.estado === 'Construida' ? 'bg-green-100 text-green-700 border-green-200' : ''}
+                                  ${caracteristicas.estado === 'En construcción' ? 'bg-yellow-100 text-yellow-800 border-yellow-200' : ''}
+                                  ${!['Vendida','Construida','En construcción'].includes(caracteristicas.estado) ? 'bg-gray-100 text-gray-700 border-gray-200' : ''}
+                                `}
+                                title={caracteristicas.estado}
+                              >
+                                {caracteristicas.estado}
+                              </span>
+                            )}
+                          </div>
                           <div className="flex items-center text-gray-600 mb-4">
                             <div className="p-1 bg-gradient-to-br from-[#20317a] to-blue-600 rounded-md mr-2">
                               <MapPin className="w-3 h-3 text-white" />
                             </div>
                             <span className="text-sm sm:text-base font-medium">{caracteristicas?.ubicacion}</span>
                           </div>
-                          {caracteristicas?.estado && (
-                            <div
-                              className={`inline-block px-3 py-1 mb-2 rounded-full text-xs font-semibold border 
-                                ${caracteristicas.estado === 'Disponible' ? 'bg-green-100 text-green-800 border-green-200' : ''}
-                                ${caracteristicas.estado === 'En construcción' ? 'bg-yellow-100 text-yellow-800 border-yellow-200' : ''}
-                                ${caracteristicas.estado === 'Vendido' ? 'bg-red-100 text-red-800 border-red-200 line-through' : ''}
-                              `}
-                              title={caracteristicas.estado}
-                            >
-                              {caracteristicas.estado}
-                            </div>
-                          )}
                         </div>
                         <div className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl shadow-lg">
                           <span className="text-2xl sm:text-3xl font-bold text-white">

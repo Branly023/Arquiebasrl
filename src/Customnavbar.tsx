@@ -186,7 +186,7 @@ const CustomNavbar = ({ children }: { children: React.ReactNode }) => {
               <img src="/Arquieba-1.svg" alt="Logo de Arquieba" className="w-12 h-12" />
               <h3 className="font-bold text-lg">Arquieba SRL</h3>
             </div>
-            <p>Nos especializamos en hacer realidad tus sueños arquitectónicos.</p>
+            <p>Nos encargamos de construir la villa de tu sueños.</p>
           </div>
           <div>
             <h3 className="font-bold mb-4 text-lg">Contacto</h3>

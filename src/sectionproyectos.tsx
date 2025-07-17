@@ -8,6 +8,8 @@ import { proyectosData } from "./data/ProyectosData"
 // Interfaz para las características de la villa
 interface CaracteristicasVilla {
   nombre: string
+  tipo?: string
+  estado?: string
   ubicacion: string
   precio: string | number
   habitaciones: number
@@ -49,7 +51,7 @@ export default function ProyectosSection() {
   useEffect(() => {
     if (!isLoaded || visibleCards.length === 0) return
 
-    const timers: NodeJS.Timeout[] = []
+    const timers: ReturnType<typeof setTimeout>[] = []
 
     proyectosAMostrar.forEach((_, index) => {
       const timer = setTimeout(() => {
@@ -76,6 +78,8 @@ export default function ProyectosSection() {
           imagenesInteriores: proyecto.imagenesInteriores,
           caracteristicas: {
             nombre: proyecto.nombre,
+            tipo: proyecto.tipo,
+            estado: proyecto.estado,
             ubicacion: proyecto.ubicacion,
             precio: proyecto.precio,
             habitaciones: proyecto.habitaciones,
@@ -188,6 +192,19 @@ export default function ProyectosSection() {
               >
                 {/* Imagen con tamaño fijo */}
                 <div className="relative h-[240px] overflow-hidden flex-shrink-0">
+                  {/* Etiqueta de estado del proyecto */}
+                  <div className="absolute top-3 left-3 z-10">
+                    <span
+                      className={`inline-block px-3 py-1 rounded-full text-xs font-semibold shadow-md backdrop-blur-sm border
+                        ${proyecto.estado === 'Vendida' ? 'bg-red-100 text-red-700 border-red-200' : ''}
+                        ${proyecto.estado === 'Construida' ? 'bg-green-100 text-green-700 border-green-200' : ''}
+                        ${proyecto.estado === 'En construcción' ? 'bg-yellow-100 text-yellow-800 border-yellow-200' : ''}
+                        ${!['Vendida','Construida','En construcción'].includes(proyecto.estado) ? 'bg-white/95 text-[#20317a] border-[#20317a]/10' : ''}
+                      `}
+                    >
+                      {proyecto.estado}
+                    </span>
+                  </div>
                   <img
                     alt={proyecto.nombre}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -201,31 +218,7 @@ export default function ProyectosSection() {
                   {/* Overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
 
-                  {/* Badge de ubicación */}
-                  <div className="absolute top-3 left-3 z-10">
-                    <Chip
-                      size="sm"
-                      className="bg-white/95 text-[#20317a] font-semibold shadow-md text-xs backdrop-blur-sm"
-                      startContent={
-                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                          <path
-                            fillRule="evenodd"
-                            d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
-                      }
-                    >
-                      {proyecto.ubicacion}
-                    </Chip>
-                  </div>
-
                   {/* Título sobre la imagen */}
-                  <div className="absolute bottom-3 left-3 right-3 z-10">
-                    <h3 className="text-white font-bold text-lg leading-tight drop-shadow-lg text-center line-clamp-2">
-                      {proyecto.nombre}
-                    </h3>
-                  </div>
                 </div>
 
                 {/* Contenido de la card */}
