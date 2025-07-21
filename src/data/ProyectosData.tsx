@@ -53,7 +53,7 @@ export const proyectosData: Proyecto[] = [
     "precio": 1225,
     "habitaciones": 6,
     "banos": 7.5,
-    "garaje": 3,
+    "garaje": 4,
     "area": "645 m² costo metro ",
     "amenidades": ["Piscina privada", "Jardín tropical", "WiFi", "Aire acondicionado", "Cocina gourmet", "Terraza panorámica", "Seguridad 24/7", "Cancha de tenis", "Cocina fria","Cocina caliente","Marquesina 4","Area BBQ","Terraza"],
     "descripcion": "Majestuosa villa rodeada de exuberante vegetación tropical. Diseño arquitectónico único que combina lujo y naturaleza, ofreciendo privacidad total y vistas espectaculares.",
@@ -73,6 +73,8 @@ export const proyectosData: Proyecto[] = [
       "/proyectos/grupo-de-2-objetos-45.webp",
       "/proyectos/grupo-de-2-objetos-67.webp",
       "/proyectos/grupo-de-2-objetos-57.webp",
+      "/proyectos/grupo-de-2-objetos-99.webp",
+
 
     ]
   },

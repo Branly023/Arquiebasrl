@@ -55,7 +55,6 @@ const servicioOptions = [
 const CustomNavbar = ({ children }: { children: React.ReactNode }) => {
   const [activeItem, setActiveItem] = useState("inicio")
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-
   const handleClick = (id: string) => {
     setActiveItem(id)
     // Scroll to section
