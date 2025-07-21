@@ -15,7 +15,6 @@ export interface Proyecto {
   imagenesInteriores: string[];
 }
 
-
 export const proyectosData: Proyecto[] = [
   {
     "id": 1,
@@ -88,7 +87,7 @@ export const proyectosData: Proyecto[] = [
     "habitaciones": 4,
     "banos": 4.5,
     "garaje": 2,
-    "area": "310 m² construcción",
+    "area": "310 m² ",
     "amenidades": ["Piscina privada", "Terraza", "Sala,Comedor", "Cocina moderna", "WiFi", "Aire acondicionado", "Seguridad24/7"],
     "descripcion": "Hermosa villa ubicada en una zona privilegiada de Playa Nueva Romana. Con amplios espacios sociales que incluyen sala, comedor y cocina moderna, además de una terraza con piscina privada que ofrece vistas espectaculares al mar.",
     "imagenPrincipal": "/proyectos4/marina-azul-0.avif",
@@ -110,7 +109,7 @@ export const proyectosData: Proyecto[] = [
   "habitaciones": 4,
   "banos": 4.5,
   "garaje": 2,
-  "area": "340 m² construcción",
+  "area": "340 m²",
   "amenidades": [
     "Piscina privada",
     "Terraza destechada",
