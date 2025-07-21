@@ -3,7 +3,7 @@
 import type React from "react"
 
 import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useLocation } from "react-router-dom"
 import {
   Navbar,
   NavbarBrand,
@@ -53,33 +53,75 @@ const servicioOptions = [
 ]
 
 const CustomNavbar = ({ children }: { children: React.ReactNode }) => {
+  const navigate = useNavigate()
+  const location = useLocation()
   const [activeItem, setActiveItem] = useState("inicio")
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const handleClick = (id: string) => {
     setActiveItem(id)
-    // Scroll to section
-    const section = document.getElementById(id)
-    if (section) {
-      section.scrollIntoView({ behavior: "smooth" })
+    
+    // Ver si tamo en la página de inicio
+    if (location.pathname === "/") {
+      // Estamos en la página de inicio, solo desplazamos a la sección
+      const section = document.getElementById(id)
+      if (section) {
+        section.scrollIntoView({ behavior: "smooth" })
+      }
+    } else {
+      // Si tamo en una página diferente, navegamos a la página de inicio primero y luego desplazamos
+      navigate("/")
+      setTimeout(() => {
+        const section = document.getElementById(id)
+        if (section) {
+          section.scrollIntoView({ behavior: "smooth" })
+        }
+      }, 100) // dilei
     }
   }
 
   const handleMobileClick = (id: string) => {
     setActiveItem(id)
     setIsMenuOpen(false) // Cerrar el menú móvil
-    // Scroll to section
-    const section = document.getElementById(id)
-    if (section) {
-      section.scrollIntoView({ behavior: "smooth" })
+    
+    // Ver si tamo en la página de inicio
+    if (location.pathname === "/") {
+      // Si estamos en la página de inicio, solo desplazamos a la sección
+      const section = document.getElementById(id)
+      if (section) {
+        section.scrollIntoView({ behavior: "smooth" })
+      }
+    } else {
+      // Si tamo en una página diferente, navegamos a la página de inicio primero y luego desplazamos
+      navigate("/")
+      setTimeout(() => {
+        const section = document.getElementById(id)
+        if (section) {
+          section.scrollIntoView({ behavior: "smooth" })
+        }
+      }, 100) // Delay
     }
   }
 
   const handleServicioChange: (key: React.Key) => void = (key) => {
     const keyStr = String(key)
-    const section = document.getElementById(keyStr)
     setActiveItem(keyStr)
-    if (section) {
-      section.scrollIntoView({ behavior: "smooth" })
+    
+    // Ver si tamo en la página de inicio
+    if (location.pathname === "/") {
+      // Si estamos en la página de inicio, solo desplazamos a la sección
+      const section = document.getElementById(keyStr)
+      if (section) {
+        section.scrollIntoView({ behavior: "smooth" })
+      }
+    } else {
+      // Si tamo en una página diferente, navegamos a la página de inicio primero y luego desplazamos
+      navigate("/")
+      setTimeout(() => {
+        const section = document.getElementById(keyStr)
+        if (section) {
+          section.scrollIntoView({ behavior: "smooth" })
+        }
+      }, 100) // Small delay to ensure page has loaded
     }
   }
 
