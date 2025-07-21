@@ -1,8 +1,7 @@
 "use client"
 
 import type React from "react"
-
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useNavigate, useLocation } from "react-router-dom"
 import {
   Navbar,
@@ -57,72 +56,41 @@ const CustomNavbar = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation()
   const [activeItem, setActiveItem] = useState("inicio")
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const handleClick = (id: string) => {
+
+  // Refactorización de la lógica de navegación
+  const handleNavigation = (id: string) => {
     setActiveItem(id)
-    
-    // Ver si tamo en la página de inicio
+    setIsMenuOpen(false) // Cierra el menú móvil si está abierto
+
     if (location.pathname === "/") {
-      // Estamos en la página de inicio, solo desplazamos a la sección
+      // Si ya estamos en la página de inicio, solo desplazamos
       const section = document.getElementById(id)
       if (section) {
         section.scrollIntoView({ behavior: "smooth" })
       }
     } else {
-      // Si tamo en una página diferente, navegamos a la página de inicio primero y luego desplazamos
-      navigate("/")
-      setTimeout(() => {
-        const section = document.getElementById(id)
-        if (section) {
-          section.scrollIntoView({ behavior: "smooth" })
-        }
-      }, 100) // dilei
+      // Si estamos en otra página, navegamos al home y pasamos el ID de la sección
+      navigate(`/#${id}`)
     }
   }
 
-  const handleMobileClick = (id: string) => {
-    setActiveItem(id)
-    setIsMenuOpen(false) // Cerrar el menú móvil
-    
-    // Ver si tamo en la página de inicio
-    if (location.pathname === "/") {
-      // Si estamos en la página de inicio, solo desplazamos a la sección
+  // Efecto para manejar el scroll después de la navegación
+  useEffect(() => {
+    if (location.hash) {
+      const id = location.hash.substring(1)
       const section = document.getElementById(id)
       if (section) {
-        section.scrollIntoView({ behavior: "smooth" })
-      }
-    } else {
-      // Si tamo en una página diferente, navegamos a la página de inicio primero y luego desplazamos
-      navigate("/")
-      setTimeout(() => {
-        const section = document.getElementById(id)
-        if (section) {
+        // Usamos un pequeño delay para asegurar que la página se haya renderizado
+        setTimeout(() => {
           section.scrollIntoView({ behavior: "smooth" })
-        }
-      }, 100) // Delay
+        }, 100)
+      }
     }
-  }
+  }, [location])
 
-  const handleServicioChange: (key: React.Key) => void = (key) => {
+  const handleServicioChange = (key: React.Key) => {
     const keyStr = String(key)
-    setActiveItem(keyStr)
-    
-    // Ver si tamo en la página de inicio
-    if (location.pathname === "/") {
-      // Si estamos en la página de inicio, solo desplazamos a la sección
-      const section = document.getElementById(keyStr)
-      if (section) {
-        section.scrollIntoView({ behavior: "smooth" })
-      }
-    } else {
-      // Si tamo en una página diferente, navegamos a la página de inicio primero y luego desplazamos
-      navigate("/")
-      setTimeout(() => {
-        const section = document.getElementById(keyStr)
-        if (section) {
-          section.scrollIntoView({ behavior: "smooth" })
-        }
-      }, 100) // Small delay to ensure page has loaded
-    }
+    handleNavigation(keyStr)
   }
 
   return (
@@ -162,7 +130,10 @@ const CustomNavbar = ({ children }: { children: React.ReactNode }) => {
                   href={`#${item.id}`}
                   color="foreground"
                   className="text-black text-lg font-extrabold hover:text-primary transition"
-                  onClick={() => handleClick(item.id)}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    handleNavigation(item.id)
+                  }}
                 >
                   {item.label}
                 </Link>
@@ -194,7 +165,7 @@ const CustomNavbar = ({ children }: { children: React.ReactNode }) => {
                   </DropdownMenu>
                 </Dropdown>
               </NavbarItem>
-            ) : null
+            ) : null,
           )}
         </NavbarContent>
 
@@ -203,16 +174,18 @@ const CustomNavbar = ({ children }: { children: React.ReactNode }) => {
         </NavbarContent>
 
         <NavbarMenu className="bg-white text-black sm:hidden">
-          {navItems.filter(item => item.id !== "testimonios").map((item) => (
-            <NavbarMenuItem key={item.id}>
-              <button
-                className="block px-4 py-2 w-full text-lg font-extrabold hover:text-[#20317a] transition-colors text-left"
-                onClick={() => handleMobileClick(item.id)}
-              >
-                {item.label}
-              </button>
-            </NavbarMenuItem>
-          ))}
+          {navItems
+            .filter((item) => item.id !== "testimonios")
+            .map((item) => (
+              <NavbarMenuItem key={item.id}>
+                <button
+                  className="block px-4 py-2 w-full text-lg font-extrabold hover:text-[#20317a] transition-colors text-left"
+                  onClick={() => handleNavigation(item.id)}
+                >
+                  {item.label}
+                </button>
+              </NavbarMenuItem>
+            ))}
         </NavbarMenu>
       </Navbar>
 

@@ -292,9 +292,9 @@ export default function ProyectosSection() {
         <div className="mt-16 text-center">
           <Button
             onPress={() => navigate("/proyectos/all")}
-            className="group relative px-12 py-4 text-lg font-bold bg-gradient-to-r from-[#20317a] to-blue-600 text-white rounded-2xl shadow-lg hover:shadow-xl hover:shadow-[#20317a]/20 transition-all duration-300 hover:scale-105"
+            className="group relative px-8 py-3 text-base font-bold bg-gradient-to-r from-[#20317a] to-blue-600 text-white rounded-2xl shadow-lg hover:shadow-xl hover:shadow-[#20317a]/20 transition-all duration-300 hover:scale-105 mx-auto w-fit min-w-[220px]"
           >
-            <div className="relative flex items-center space-x-3">
+            <div className="relative flex items-center space-x-3 justify-center">
               <span>VER TODOS LOS PROYECTOS</span>
               <svg
                 className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1"

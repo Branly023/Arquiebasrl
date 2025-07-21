@@ -1,18 +1,35 @@
 // src/App.tsx
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import ProyectoConCarrusel from "../DetallesProyectos/DetalleProyecto";
-import LandingPage from "../LandingPage";
-import ProyectosConFiltros from "../TodosLosProyectos/VerTodos";
-import ConocenosMas from "../ConocenosMas";
-// si tienes uno para listar todos
+import { Routes, Route } from "react-router-dom"
+import React, { Suspense } from "react"
+import FloatingWhatsAppButton from "../FloatingWhatsAppButton"
 
-export default function App() {
+// Lazy-loaded components
+const LandingPage = React.lazy(() => import("../LandingPage"))
+const VerTodos = React.lazy(() => import("../TodosLosProyectos/VerTodos"))
+const ProyectoConCarrusel = React.lazy(() => import("../DetallesProyectos/DetalleProyecto"))
+const SeccionNosotros = React.lazy(() => import("../seccionnosotros"))
+
+// Un componente de fallback simple para el Suspense
+const PageLoader = () => (
+  <div className="w-full h-screen flex items-center justify-center">
+    <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-[#20317a]"></div>
+  </div>
+)
+
+function App() {
   return (
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/proyectos/:id" element={<ProyectoConCarrusel />} />
-        <Route path="/proyectos/all" element={<ProyectosConFiltros />} />
-        <Route path="/conocenos" element={<ConocenosMas />} />
-      </Routes>
-  );
+    <React.Fragment>
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/proyectos/all" element={<VerTodos />} />
+          <Route path="/proyectos/:id" element={<ProyectoConCarrusel />} />
+          <Route path="/nosotros" element={<SeccionNosotros />} />
+        </Routes>
+      </Suspense>
+      <FloatingWhatsAppButton />
+    </React.Fragment>
+  )
 }
+
+export default App

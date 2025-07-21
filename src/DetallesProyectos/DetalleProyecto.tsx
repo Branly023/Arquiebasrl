@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState, useEffect, useCallback, useMemo } from "react"
+import { useState, useEffect, useCallback, useMemo, useTransition } from "react"
 import { Card, CardBody, Button, Chip, Skeleton, Modal, ModalContent, ModalBody } from "@heroui/react"
 import {
   ChevronLeft,
@@ -54,6 +54,7 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
   const [lightboxIndex, setLightboxIndex] = useState(0)
   const [isFavorite, setIsFavorite] = useState(false)
   const [shareSuccess, setShareSuccess] = useState(false)
+  const [isPending, startTransition] = useTransition()
   const { state } = useLocation()
   const { id } = useParams()
 
@@ -65,6 +66,12 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
   // Función optimizada para formatear precio
   const formatearPrecio = useCallback((precio: string | number): string => {
     if (typeof precio === "string") {
+      if (precio.toLowerCase().includes("por m²")) {
+        const numericPrice = Number.parseFloat(precio.replace(/[^\d.-]/g, ""))
+        if (!isNaN(numericPrice)) {
+          return `US$ ${numericPrice.toLocaleString("en-US")} x m²`
+        }
+      }
       if (precio.includes("US$")) return precio
       const numericPrice = Number.parseFloat(precio.replace(/[^\d.-]/g, ""))
       if (!isNaN(numericPrice)) {
@@ -140,11 +147,15 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
   }, [currentIndex, imagenesInteriores, loadedImages, handleImageLoad, itemsPerPage])
 
   const nextSlide = useCallback(() => {
-    setCurrentIndex((prev) => (prev + 1) % totalPages)
+    startTransition(() => {
+      setCurrentIndex((prev) => (prev + 1) % totalPages)
+    })
   }, [totalPages])
 
   const prevSlide = useCallback(() => {
-    setCurrentIndex((prev) => (prev - 1 + totalPages) % totalPages)
+    startTransition(() => {
+      setCurrentIndex((prev) => (prev - 1 + totalPages) % totalPages)
+    })
   }, [totalPages])
 
   const getCurrentImages = useCallback(() => {
@@ -306,7 +317,9 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
                       src={imagenPrincipal || "/placeholder.svg"}
                       alt="Principal"
                       loading="eager"
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 cursor-pointer"
+                      className={`w-full h-full object-cover transition-all duration-500 group-hover:scale-105 cursor-pointer ${
+                        loadedImages.has(imagenPrincipal) ? "opacity-100" : "opacity-0"
+                      }`}
                       onLoad={() => handleImageLoad(imagenPrincipal)}
                       onClick={() => openLightbox(0)}
                     />
@@ -415,7 +428,9 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
                               <img
                                 src={imagen || "/placeholder.svg"}
                                 alt={`Interior ${globalIndex}`}
-                                className="w-full h-32 sm:h-36 object-cover transition-transform duration-300 group-hover:scale-105"
+                                className={`w-full h-32 sm:h-36 object-cover transition-all duration-300 group-hover:scale-105 ${
+                                  isImageLoaded ? "opacity-100" : "opacity-0"
+                                }`}
                                 loading="lazy"
                               />
                               <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
@@ -436,7 +451,7 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
                       {Array.from({ length: totalPages }, (_, i) => (
                         <button
                           key={i}
-                          onClick={() => setCurrentIndex(i)}
+                          onClick={() => startTransition(() => setCurrentIndex(i))}
                           className={`w-3 h-3 rounded-full transition-all duration-300 ${
                             i === currentIndex ? "bg-[#20317a] scale-125" : "bg-gray-300 hover:bg-gray-400"
                           }`}
@@ -692,7 +707,9 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
                   <img
                     src={allImages[lightboxIndex] || "/placeholder.svg"}
                     alt={`Imagen ${lightboxIndex + 1}`}
-                    className="max-w-[90vw] max-h-[80vh] w-auto h-auto object-contain rounded-lg shadow-2xl transition-opacity duration-300"
+                    className={`max-w-[90vw] max-h-[80vh] w-auto h-auto object-contain rounded-lg shadow-2xl transition-opacity duration-300 ${
+                      loadedImages.has(allImages[lightboxIndex]) ? "opacity-100" : "opacity-0"
+                    }`}
                     style={{ maxWidth: "90vw", maxHeight: "80vh" }}
                   />
                 ) : (
@@ -754,7 +771,9 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
                         <img
                           src={img || "/placeholder.svg"}
                           alt={`Miniatura ${index + 1}`}
-                          className="w-full h-full object-cover"
+                          className={`w-full h-full object-cover transition-opacity duration-300 ${
+                            loadedImages.has(img) ? "opacity-100" : "opacity-0"
+                          }`}
                         />
                       ) : (
                         <div className="w-full h-full bg-gray-700 flex items-center justify-center">
