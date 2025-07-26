@@ -20,7 +20,7 @@ export const proyectosData: Proyecto[] = [
     "id": 1,
     "nombre": "Villa Elena Duplex",
     "tipo": "Villa Duplex",
-    "estado": "Vendida",
+    "estado": "Vendida-Construida",
     "ubicacion": "Marina Blanca 13/14 playa nueva Romana, República Dominicana",
     "precio": 350000,
     "habitaciones": 3,
@@ -72,7 +72,7 @@ export const proyectosData: Proyecto[] = [
       "/proyectos/grupo-de-2-objetos-45.webp",
       "/proyectos/grupo-de-2-objetos-67.webp",
       "/proyectos/grupo-de-2-objetos-57.webp",
-      "/proyectos/grupo-de-2-objetos-99.webp",
+      "/proyectos/grupo-de-2-objetos-99.avif",
 
 
     ]
@@ -81,7 +81,7 @@ export const proyectosData: Proyecto[] = [
     "id": 3,
     "nombre": "Villa Marina Azul 54",
     "tipo": "Villa de lujo",
-    "estado": "Vendida",
+    "estado": "Vendida-Construida",
     "ubicacion": "Playa Nueva Romana, República Dominicana",
     "precio": 350000,
     "habitaciones": 4,
