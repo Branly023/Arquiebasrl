@@ -491,10 +491,10 @@ const ProyectoConCarrusel: React.FC<ProyectoConCarruselProps> = () => {
                             {caracteristicas?.estado && (
                               <span
                                 className={`inline-block px-3 py-1 rounded-full text-xs font-semibold border
-                                  ${caracteristicas.estado === 'Vendida' ? 'bg-red-100 text-red-700 border-red-200' : ''}
+                                  ${caracteristicas.estado === 'Construida-Vendida' ? 'bg-red-100 text-red-700 border-red-200' : ''}
                                   ${caracteristicas.estado === 'Construida' ? 'bg-green-100 text-green-700 border-green-200' : ''}
                                   ${caracteristicas.estado === 'En construcción' ? 'bg-yellow-100 text-yellow-800 border-yellow-200' : ''}
-                                  ${!['Vendida','Construida','En construcción'].includes(caracteristicas.estado) ? 'bg-gray-100 text-gray-700 border-gray-200' : ''}
+                                  ${!['Construida-Vendida','Construida','En construcción'].includes(caracteristicas.estado) ? 'bg-gray-100 text-gray-700 border-gray-200' : ''}
                                 `}
                                 title={caracteristicas.estado}
                               >

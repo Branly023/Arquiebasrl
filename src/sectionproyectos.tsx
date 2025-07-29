@@ -196,10 +196,10 @@ export default function ProyectosSection() {
                   <div className="absolute top-3 left-3 z-10">
                     <span
                       className={`inline-block px-3 py-1 rounded-full text-xs font-semibold shadow-md backdrop-blur-sm border
-                        ${proyecto.estado === 'Vendida' ? 'bg-red-100 text-red-700 border-red-200' : ''}
+                        ${proyecto.estado === 'Construida-Vendida' ? 'bg-red-100 text-red-700 border-red-200' : ''}
                         ${proyecto.estado === 'Construida' ? 'bg-green-100 text-green-700 border-green-200' : ''}
                         ${proyecto.estado === 'En construcción' ? 'bg-yellow-100 text-yellow-800 border-yellow-200' : ''}
-                        ${!['Vendida','Construida','En construcción'].includes(proyecto.estado) ? 'bg-white/95 text-[#20317a] border-[#20317a]/10' : ''}
+                        ${!['Construida-Vendida','Construida','En construcción'].includes(proyecto.estado) ? 'bg-white/95 text-[#20317a] border-[#20317a]/10' : ''}
                       `}
                     >
                       {proyecto.estado}
