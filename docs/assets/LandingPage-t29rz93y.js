@@ -1,4 +1,4 @@
-import{u as m,r as n,j as e}from"./index-BdtdEdaO.js";import{c,s as _,A as l,p as d,C as g,Q as v}from"./ProyectosData-DkxJz2g4.js";import{NosotrosSection as x}from"./seccionnosotros-CvDplANK.js";/**
+import{u as m,r as n,j as e}from"./index-OyY7qxEI.js";import{c,s as _,A as l,p as d,C as g,Q as v}from"./ProyectosData-Bvy-TXW3.js";import{NosotrosSection as x}from"./seccionnosotros-DTLMaELZ.js";/**
  * @license lucide-react v0.513.0 - ISC
  *
  * This source code is licensed under the ISC license.
