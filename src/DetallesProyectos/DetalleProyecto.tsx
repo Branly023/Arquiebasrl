@@ -459,13 +459,13 @@ const detalleStyles = `
   --pd-muted: #8A8F98;
   --pd-line: rgba(14, 14, 16, 0.1);
   --pd-tint: #F5F5F6;
-  --pd-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --pd-serif: var(--font-serif);
   position: relative;
   min-height: 100vh;
   padding: calc(var(--nav-h, 76px) + clamp(1.5rem, 3vw, 2.5rem)) clamp(1rem, 3vw, 2.5rem) clamp(3rem, 6vw, 5rem);
   background: #FFFFFF;
   color: var(--pd-ink);
-  font-family: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .pd__grid {

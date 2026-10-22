@@ -343,8 +343,8 @@ const nosotrosStyles = `
   --nos-text: #4A5260;
   --nos-muted: #8A919C;
   --nos-bg: #F6F6F7;
-  --nos-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --nos-sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --nos-serif: var(--font-serif);
+  --nos-sans: var(--font-sans);
   --nos-lens-r: clamp(56px, 5.4vw, 92px);
   --nos-band-h: 128px;
 }

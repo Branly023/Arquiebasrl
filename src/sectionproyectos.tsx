@@ -164,7 +164,7 @@ const proyectosStyles = `
   position: relative;
   overflow: hidden;
   background: #FFFFFF;
-  font-family: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  font-family: var(--font-sans);
   color: var(--proj-ink);
 }
 
@@ -180,7 +180,7 @@ const proyectosStyles = `
   .proj::before {
     content: '';
     position: absolute;
-    top: 0;
+    top: clamp(2.5rem, 4vw, 4rem); /* a little below the section top */
     right: 0;
     width: min(62%, 1100px);
     aspect-ratio: 1800 / 627;
@@ -189,9 +189,9 @@ const proyectosStyles = `
         url('/fondos/boceto-fondo-1800.webp') 2x
       )
       right top / contain no-repeat;
-    /* fade out before the project cards */
-    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+    /* soft top edge, and fade out before the project cards */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 55%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 55%, transparent 100%);
     pointer-events: none;
     z-index: 0;
   }

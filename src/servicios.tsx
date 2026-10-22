@@ -156,7 +156,7 @@ const serviciosStyles = `
   overflow: hidden;
   min-height: var(--srv-panel-height);
   background-color: var(--srv-dark);
-  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* ===== INTRO PANEL ===== */

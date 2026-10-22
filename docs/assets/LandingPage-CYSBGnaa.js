@@ -1,4 +1,4 @@
-import{u as m,r as n,j as e}from"./index-D3yV8s1h.js";import{c,s as _,A as l,p as d,C as g,Q as v}from"./ProyectosData-Ctxvkclm.js";import{NosotrosSection as x}from"./seccionnosotros-D9NGyb8F.js";/**
+import{u as m,r as n,j as e}from"./index-BdtdEdaO.js";import{c,s as _,A as l,p as d,C as g,Q as v}from"./ProyectosData-DkxJz2g4.js";import{NosotrosSection as x}from"./seccionnosotros-CvDplANK.js";/**
  * @license lucide-react v0.513.0 - ISC
  *
  * This source code is licensed under the ISC license.
@@ -23,7 +23,7 @@ import{u as m,r as n,j as e}from"./index-D3yV8s1h.js";import{c,s as _,A as l,p a
   position: relative;
   overflow: hidden;
   background: #FFFFFF;
-  font-family: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  font-family: var(--font-sans);
   color: var(--proj-ink);
 }
 
@@ -39,7 +39,7 @@ import{u as m,r as n,j as e}from"./index-D3yV8s1h.js";import{c,s as _,A as l,p a
   .proj::before {
     content: '';
     position: absolute;
-    top: 0;
+    top: clamp(2.5rem, 4vw, 4rem); /* a little below the section top */
     right: 0;
     width: min(62%, 1100px);
     aspect-ratio: 1800 / 627;
@@ -48,9 +48,9 @@ import{u as m,r as n,j as e}from"./index-D3yV8s1h.js";import{c,s as _,A as l,p a
         url('/fondos/boceto-fondo-1800.webp') 2x
       )
       right top / contain no-repeat;
-    /* fade out before the project cards */
-    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+    /* soft top edge, and fade out before the project cards */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 55%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 55%, transparent 100%);
     pointer-events: none;
     z-index: 0;
   }
@@ -386,7 +386,7 @@ import{u as m,r as n,j as e}from"./index-D3yV8s1h.js";import{c,s as _,A as l,p a
     justify-content: center;
   }
 }
-`,C=[{number:"01",title:"Construcciones",description:"Ejecutamos proyectos residenciales, comerciales e institucionales con altos estándares de calidad.",alt:"Ingeniero revisando planos en una obra en construcción",img:"/ingeniero-revisando-planos.png",width:1122,height:1402,objectPosition:"center 30%"},{number:"02",title:"Diseños",description:"Desarrollamos propuestas arquitectónicas funcionales, estéticas y adaptadas a tus necesidades.",alt:"Planos y maqueta durante la planificación arquitectónica",img:"/servicios/disenos-640.webp",srcSet:"/servicios/disenos-640.webp 640w, /servicios/disenos-1200.webp 1200w",width:1200,height:800,objectPosition:"center center"},{number:"03",title:"Interiorismo",description:"Creamos espacios interiores que combinan diseño, confort y funcionalidad.",alt:"Profesional trabajando en el acondicionamiento de un espacio interior",img:"/trabajador-interiorismo.png",width:1122,height:1402,objectPosition:"center 20%"}],A="(max-width: 767px) 100vw, (max-width: 1023px) 34vw, 33vw";function L(){return e.jsxs(e.Fragment,{children:[e.jsx("style",{children:I}),e.jsxs("section",{id:"servicios",className:"servicios-section","aria-labelledby":"servicios-title",children:[e.jsx("header",{className:"servicios-intro",children:e.jsxs("div",{className:"servicios-intro__content",children:[e.jsxs("p",{className:"servicios-intro__label",children:[e.jsx("span",{className:"servicios-intro__label-text",children:"Nuestros servicios"}),e.jsx("span",{className:"servicios-intro__label-line","aria-hidden":"true"})]}),e.jsxs("h2",{id:"servicios-title",className:"servicios-intro__title",children:[e.jsxs("span",{className:"servicios-intro__title-white",children:["Soluciones",e.jsx("br",{}),"eficientes"]}),e.jsx("br",{}),e.jsx("span",{className:"servicios-intro__title-red",children:"para tu proyecto."})]}),e.jsx("p",{className:"servicios-intro__desc",children:"Ofrecemos soluciones eficientes para hacer realidad tus proyectos inmobiliarios con la más alta calidad y profesionalismo."})]})}),e.jsx("ul",{className:"servicios-collage",children:C.map((i,o)=>e.jsxs("li",{className:"servicios-panel",children:[e.jsx("img",{src:i.img,srcSet:i.srcSet,sizes:A,width:i.width,height:i.height,alt:i.alt,className:"servicios-panel__img",style:{objectPosition:i.objectPosition},loading:"lazy",decoding:"async"}),o>0&&e.jsxs(e.Fragment,{children:[e.jsx("svg",{className:"servicios-panel__divider servicios-panel__divider--v","aria-hidden":"true",focusable:"false",children:e.jsx("line",{x1:"100%",y1:"0",x2:"0",y2:"100%"})}),e.jsx("svg",{className:"servicios-panel__divider servicios-panel__divider--h","aria-hidden":"true",focusable:"false",children:e.jsx("line",{x1:"0",y1:"100%",x2:"100%",y2:"0"})})]}),e.jsxs("div",{className:"servicios-panel__content",children:[e.jsx("span",{className:"servicios-panel__number","aria-hidden":"true",children:i.number}),e.jsx("h3",{className:"servicios-panel__title",children:i.title}),e.jsx("p",{className:"servicios-panel__desc",children:i.description})]})]},i.number))})]})]})}const I=`
+`,C=[{number:"01",title:"Construcciones",description:"Ejecutamos proyectos residenciales, comerciales e institucionales con altos estándares de calidad.",alt:"Ingeniero revisando planos en una obra en construcción",img:"/ingeniero-revisando-planos.png",width:1122,height:1402,objectPosition:"center 30%"},{number:"02",title:"Diseños",description:"Desarrollamos propuestas arquitectónicas funcionales, estéticas y adaptadas a tus necesidades.",alt:"Planos y maqueta durante la planificación arquitectónica",img:"/servicios/disenos-640.webp",srcSet:"/servicios/disenos-640.webp 640w, /servicios/disenos-1200.webp 1200w",width:1200,height:800,objectPosition:"center center"},{number:"03",title:"Interiorismo",description:"Creamos espacios interiores que combinan diseño, confort y funcionalidad.",alt:"Profesional trabajando en el acondicionamiento de un espacio interior",img:"/trabajador-interiorismo.png",width:1122,height:1402,objectPosition:"center 20%"}],A="(max-width: 767px) 100vw, (max-width: 1023px) 34vw, 33vw";function L(){return e.jsxs(e.Fragment,{children:[e.jsx("style",{children:D}),e.jsxs("section",{id:"servicios",className:"servicios-section","aria-labelledby":"servicios-title",children:[e.jsx("header",{className:"servicios-intro",children:e.jsxs("div",{className:"servicios-intro__content",children:[e.jsxs("p",{className:"servicios-intro__label",children:[e.jsx("span",{className:"servicios-intro__label-text",children:"Nuestros servicios"}),e.jsx("span",{className:"servicios-intro__label-line","aria-hidden":"true"})]}),e.jsxs("h2",{id:"servicios-title",className:"servicios-intro__title",children:[e.jsxs("span",{className:"servicios-intro__title-white",children:["Soluciones",e.jsx("br",{}),"eficientes"]}),e.jsx("br",{}),e.jsx("span",{className:"servicios-intro__title-red",children:"para tu proyecto."})]}),e.jsx("p",{className:"servicios-intro__desc",children:"Ofrecemos soluciones eficientes para hacer realidad tus proyectos inmobiliarios con la más alta calidad y profesionalismo."})]})}),e.jsx("ul",{className:"servicios-collage",children:C.map((i,o)=>e.jsxs("li",{className:"servicios-panel",children:[e.jsx("img",{src:i.img,srcSet:i.srcSet,sizes:A,width:i.width,height:i.height,alt:i.alt,className:"servicios-panel__img",style:{objectPosition:i.objectPosition},loading:"lazy",decoding:"async"}),o>0&&e.jsxs(e.Fragment,{children:[e.jsx("svg",{className:"servicios-panel__divider servicios-panel__divider--v","aria-hidden":"true",focusable:"false",children:e.jsx("line",{x1:"100%",y1:"0",x2:"0",y2:"100%"})}),e.jsx("svg",{className:"servicios-panel__divider servicios-panel__divider--h","aria-hidden":"true",focusable:"false",children:e.jsx("line",{x1:"0",y1:"100%",x2:"100%",y2:"0"})})]}),e.jsxs("div",{className:"servicios-panel__content",children:[e.jsx("span",{className:"servicios-panel__number","aria-hidden":"true",children:i.number}),e.jsx("h3",{className:"servicios-panel__title",children:i.title}),e.jsx("p",{className:"servicios-panel__desc",children:i.description})]})]},i.number))})]})]})}const D=`
 /* ===== VARIABLES ===== */
 .servicios-section {
   --srv-red: #DE0309;
@@ -407,7 +407,7 @@ import{u as m,r as n,j as e}from"./index-D3yV8s1h.js";import{c,s as _,A as l,p a
   overflow: hidden;
   min-height: var(--srv-panel-height);
   background-color: var(--srv-dark);
-  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* ===== INTRO PANEL ===== */
@@ -741,7 +741,7 @@ import{u as m,r as n,j as e}from"./index-D3yV8s1h.js";import{c,s as _,A as l,p a
     font-size: 0.9rem;
   }
 }
-`,D=[{icon:y,label:["Diseño"]},{icon:j,label:["Construcción","de alta calidad"]},{icon:u,label:["Desarrollo","con visión"]}],h="M398 6C250 18 118 118 74 290 54 368 58 446 74 514 70 440 80 366 108 300 164 168 274 72 398 6Z";function P(){const i=()=>{var o;return(o=document.getElementById("proyectos"))==null?void 0:o.scrollIntoView({behavior:"smooth"})};return e.jsxs("section",{id:"inicio",className:"hero","aria-labelledby":"hero-title",children:[e.jsx("style",{children:T}),e.jsxs("div",{className:"hero__media",children:[e.jsx("img",{src:"/hero/portada-1536.webp",srcSet:"/hero/portada-960.webp 960w, /hero/portada-1536.webp 1536w",sizes:"(max-width: 1023px) 100vw, 62vw",width:1536,height:1024,alt:"Residencia contemporánea de concreto y madera iluminada al atardecer",className:"hero__img",fetchPriority:"high",decoding:"async"}),e.jsx("svg",{className:"hero__swoosh hero__swoosh--media",viewBox:"0 0 400 520","aria-hidden":"true",focusable:"false",children:e.jsx("path",{d:h})})]}),e.jsxs("div",{className:"hero__inner",children:[e.jsxs("div",{className:"hero__content",children:[e.jsxs("p",{className:"hero__eyebrow",children:[e.jsx("span",{children:"Diseño"}),e.jsx("span",{"aria-hidden":"true",children:"·"}),e.jsx("span",{children:"Construcción"}),e.jsx("span",{"aria-hidden":"true",children:"·"}),e.jsx("span",{children:"Desarrollo"}),e.jsx("span",{className:"hero__eyebrow-line","aria-hidden":"true"})]}),e.jsxs("h1",{id:"hero-title",className:"hero__title",children:["Construimos espacios que ",e.jsx("span",{className:"hero__title-red",children:"trascienden."})]}),e.jsx("p",{className:"hero__desc",children:"Diseñamos, construimos y desarrollamos proyectos que mejoran vidas, creando espacios funcionales, estéticos y con valor a largo plazo."}),e.jsxs("div",{className:"hero__actions",children:[e.jsxs("button",{type:"button",className:"hero__btn hero__btn--primary",onClick:i,children:["Conoce nuestros proyectos",e.jsx(l,{"aria-hidden":"true",className:"hero__btn-icon"})]}),e.jsx("a",{href:v,target:"_blank",rel:"noopener noreferrer",className:"hero__btn hero__btn--secondary",children:"Cotiza tu proyecto"})]}),e.jsx("ul",{className:"hero__features",children:D.map(({icon:o,label:t})=>e.jsxs("li",{className:"hero__feature",children:[e.jsx(o,{"aria-hidden":"true",className:"hero__feature-icon",strokeWidth:1.6}),e.jsxs("span",{children:[t[0],t[1]&&e.jsxs(e.Fragment,{children:[e.jsx("br",{}),t[1]]})]})]},t[0]))})]}),e.jsx("div",{className:"hero__swoosh-slot","aria-hidden":"true",children:e.jsx("svg",{className:"hero__swoosh",viewBox:"0 0 400 520",focusable:"false",children:e.jsx("path",{d:h})})})]})]})}const T=`
+`,P=[{icon:y,label:["Diseño"]},{icon:j,label:["Construcción","de alta calidad"]},{icon:u,label:["Desarrollo","con visión"]}],h="M398 6C250 18 118 118 74 290 54 368 58 446 74 514 70 440 80 366 108 300 164 168 274 72 398 6Z";function T(){const i=()=>{var o;return(o=document.getElementById("proyectos"))==null?void 0:o.scrollIntoView({behavior:"smooth"})};return e.jsxs("section",{id:"inicio",className:"hero","aria-labelledby":"hero-title",children:[e.jsx("style",{children:O}),e.jsxs("div",{className:"hero__media",children:[e.jsx("img",{src:"/hero/portada-1536.webp",srcSet:"/hero/portada-960.webp 960w, /hero/portada-1536.webp 1536w",sizes:"(max-width: 1023px) 100vw, 62vw",width:1536,height:1024,alt:"Residencia contemporánea de concreto y madera iluminada al atardecer",className:"hero__img",fetchPriority:"high",decoding:"async"}),e.jsx("svg",{className:"hero__swoosh hero__swoosh--media",viewBox:"0 0 400 520","aria-hidden":"true",focusable:"false",children:e.jsx("path",{d:h})})]}),e.jsxs("div",{className:"hero__inner",children:[e.jsxs("div",{className:"hero__content",children:[e.jsxs("p",{className:"hero__eyebrow",children:[e.jsx("span",{children:"Diseño"}),e.jsx("span",{"aria-hidden":"true",children:"·"}),e.jsx("span",{children:"Construcción"}),e.jsx("span",{"aria-hidden":"true",children:"·"}),e.jsx("span",{children:"Desarrollo"}),e.jsx("span",{className:"hero__eyebrow-line","aria-hidden":"true"})]}),e.jsxs("h1",{id:"hero-title",className:"hero__title",children:["Construimos espacios que ",e.jsx("span",{className:"hero__title-red",children:"trascienden."})]}),e.jsx("p",{className:"hero__desc",children:"Diseñamos, construimos y desarrollamos proyectos que mejoran vidas, creando espacios funcionales, estéticos y con valor a largo plazo."}),e.jsxs("div",{className:"hero__actions",children:[e.jsxs("button",{type:"button",className:"hero__btn hero__btn--primary",onClick:i,children:["Conoce nuestros proyectos",e.jsx(l,{"aria-hidden":"true",className:"hero__btn-icon"})]}),e.jsx("a",{href:v,target:"_blank",rel:"noopener noreferrer",className:"hero__btn hero__btn--secondary",children:"Cotiza tu proyecto"})]}),e.jsx("ul",{className:"hero__features",children:P.map(({icon:o,label:t})=>e.jsxs("li",{className:"hero__feature",children:[e.jsx(o,{"aria-hidden":"true",className:"hero__feature-icon",strokeWidth:1.6}),e.jsxs("span",{children:[t[0],t[1]&&e.jsxs(e.Fragment,{children:[e.jsx("br",{}),t[1]]})]})]},t[0]))})]}),e.jsx("div",{className:"hero__swoosh-slot","aria-hidden":"true",children:e.jsx("svg",{className:"hero__swoosh",viewBox:"0 0 400 520",focusable:"false",children:e.jsx("path",{d:h})})})]})]})}const O=`
 .hero {
   --hero-red: #D0101B;
   --hero-red-deep: #A90C14;
@@ -756,7 +756,7 @@ import{u as m,r as n,j as e}from"./index-D3yV8s1h.js";import{c,s as _,A as l,p a
   display: flex;
   align-items: center;
   background: linear-gradient(180deg, #FFFFFF 0%, #F5F5F6 100%);
-  font-family: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  font-family: var(--font-sans);
   color: var(--hero-ink);
 }
 
@@ -1064,4 +1064,4 @@ import{u as m,r as n,j as e}from"./index-D3yV8s1h.js";import{c,s as _,A as l,p a
         html {
           scroll-behavior: smooth;
         }
-      `}),e.jsxs(g,{children:[e.jsx(P,{}),e.jsx(x,{}),e.jsx(L,{}),e.jsx(E,{})]})]})}export{M as default};
+      `}),e.jsxs(g,{children:[e.jsx(T,{}),e.jsx(x,{}),e.jsx(L,{}),e.jsx(E,{})]})]})}export{M as default};

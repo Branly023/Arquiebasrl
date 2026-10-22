@@ -289,7 +289,7 @@ section[id], #inicio, #contacto {
   z-index: 50;
   background: #FFFFFF;
   box-shadow: 0 1px 0 rgba(19, 33, 58, 0.08);
-  font-family: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .site-nav__wrapper {
@@ -406,7 +406,7 @@ section[id], #inicio, #contacto {
   background: #FFFFFF;
   padding-top: 1.5rem;
   gap: 0.25rem;
-  font-family: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .site-nav__menu-link {
@@ -437,7 +437,7 @@ section[id], #inicio, #contacto {
   --ft-text: rgba(255, 255, 255, 0.86);
   --ft-muted: rgba(255, 255, 255, 0.55);
   --ft-line: rgba(255, 255, 255, 0.1);
-  --ft-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --ft-serif: var(--font-serif);
   position: relative;
   overflow: hidden;
   margin-top: 3rem;

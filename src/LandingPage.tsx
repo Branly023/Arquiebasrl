@@ -120,7 +120,7 @@ const heroStyles = `
   display: flex;
   align-items: center;
   background: linear-gradient(180deg, #FFFFFF 0%, #F5F5F6 100%);
-  font-family: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  font-family: var(--font-sans);
   color: var(--hero-ink);
 }
 

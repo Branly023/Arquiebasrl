@@ -62,26 +62,38 @@ const ProyectosConFiltros: React.FC = () => {
     { key: "5", label: "5+ baños" },
   ]
 
-  // Función para formatear precio
-  const formatearPrecio = (precio: number): string => {
-    return new Intl.NumberFormat("es-DO", {
-      style: "currency",
-      currency: "USD",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(precio)
+  const formatoUSD = new Intl.NumberFormat("es-DO", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  })
+
+  // Precios pueden ser un total (350000) o un texto por metro cuadrado ("1225 por m²")
+  const esPrecioPorM2 = (precio: string | number) => typeof precio === "string" && /m²|m2/i.test(precio)
+
+  const valorPrecio = (precio: string | number): number =>
+    typeof precio === "number" ? precio : Number.parseFloat(precio.replace(/[^\d.]/g, ""))
+
+  const formatearPrecio = (precio: string | number): string => {
+    const valor = valorPrecio(precio)
+    if (Number.isNaN(valor)) return "Precio a consultar"
+    return esPrecioPorM2(precio) ? `${formatoUSD.format(valor)} / m²` : formatoUSD.format(valor)
   }
 
   // Filtrar proyectos
   const proyectosFiltrados = useMemo((): Proyecto[] => {
     return proyectosData.filter((proyecto: Proyecto) => {
+      // Los filtros de precio comparan precios totales; un precio por m² no se puede comparar y no se excluye
+      const precioTotal = esPrecioPorM2(proyecto.precio) ? Number.NaN : valorPrecio(proyecto.precio)
+
       // Filtro por precio mínimo
-      if (filtros.precioMin && Number.parseInt(filtros.precioMin) > proyecto.precio) {
+      if (filtros.precioMin && !Number.isNaN(precioTotal) && Number.parseInt(filtros.precioMin) > precioTotal) {
         return false
       }
 
       // Filtro por precio máximo
-      if (filtros.precioMax && Number.parseInt(filtros.precioMax) < proyecto.precio) {
+      if (filtros.precioMax && !Number.isNaN(precioTotal) && Number.parseInt(filtros.precioMax) < precioTotal) {
         return false
       }
 

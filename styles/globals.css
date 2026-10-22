@@ -2,6 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Tipografía de marca ARQUIEBA (fuente única de verdad).
+ * - Sans geométrica (Montserrat): navegación, titulares, botones y textos de interfaz.
+ * - Serif (Playfair Display): textos editoriales, cifras y fichas de proyecto.
+ * Ambas se cargan en index.html. tailwind.config.js usa --font-sans como fuente base.
+ */
+:root {
+  --font-sans: 'Montserrat', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
 @keyframes gradientMove {
   0%, 100% {
     background-position: 0% 50%;

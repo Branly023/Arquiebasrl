@@ -1,7 +1,17 @@
 // src/App.tsx
-import { Routes, Route } from "react-router-dom"
-import React, { Suspense } from "react"
+import { Routes, Route, useLocation } from "react-router-dom"
+import React, { Suspense, useLayoutEffect } from "react"
 import FloatingWhatsAppButton from "../FloatingWhatsAppButton"
+
+/* Every new page opens at the top. Links with a #section (e.g. /#proyectos) are left to the navbar,
+   which scrolls to that section. */
+function ScrollToTop() {
+  const { pathname, hash } = useLocation()
+  useLayoutEffect(() => {
+    if (!hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" })
+  }, [pathname, hash])
+  return null
+}
 
 // Lazy-loaded components
 const LandingPage = React.lazy(() => import("../LandingPage"))
@@ -19,6 +29,7 @@ const PageLoader = () => (
 function App() {
   return (
     <React.Fragment>
+      <ScrollToTop />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
