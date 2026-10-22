@@ -22,3 +22,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Imágenes fuente (originales grandes); en la web se usan las versiones optimizadas de /public
+recursos-originales/
+
+# Configuración local de herramientas de IA
+.agent/
+.claude/
+.gemini/
+.impeccable/

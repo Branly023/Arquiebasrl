@@ -17,7 +17,7 @@ import {
 } from "@heroui/react"
 import { Bath, Bed, MapPin, DollarSign, Search, RotateCcw, Filter, Home, Sparkles } from "lucide-react"
 import CustomNavbar from "../Customnavbar"
-import { proyectosData, type Proyecto } from "../data/ProyectosData"
+import { fotoOptimizada, proyectosData, type Proyecto } from "../data/ProyectosData"
 import { motion, AnimatePresence } from "framer-motion"
 import { useNavigate } from "react-router-dom"
 
@@ -385,7 +385,7 @@ const ProyectosConFiltros: React.FC = () => {
                       <div className="relative w-full overflow-hidden">
                         <Image
                           removeWrapper
-                          src={proyecto.imagenPrincipal || "/placeholder.svg"}
+                          src={proyecto.imagenPrincipal ? fotoOptimizada(proyecto.imagenPrincipal, "thumb") : "/placeholder.svg"}
                           alt={proyecto.nombre}
                           className="w-full h-56 object-cover transition-all duration-700 group-hover:scale-110"
                           radius="none"
